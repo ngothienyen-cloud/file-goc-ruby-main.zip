@@ -267,7 +267,7 @@ async function rubyCommandCallback(args, text) {
 if (sub === 'run') {
             // /ruby run task=<spec> [json=true] — giao diện chạy thủ công (một trong các kênh dữ liệu của nút HTML trong tin nhắn).
             // spec: id nhiệm vụ (1) / displayName / promptKey / outputKey / từ khóa bắt, phân tách dấu phẩy để chạy hàng loạt:
-            //   /ruby run task=沛霖内心,沛霖生理 json=true
+            //   /ruby run task=NộiTâm_BáiLâm,SinhLý_BáiLâm json=true
             // Mặc định trả về tóm tắt văn bản; json=true trả về {ok, summary, completed, failed, tasks:[{name, ok, outputKey}]} —
             // frontend lấy tasks[].outputKey rồi gọi /ruby read từng cái để làm mới bảng.
             // await đến khi phân tích hoàn tất (AI tạo sinh + ghi sổ thế giới) mới trả về.
@@ -410,7 +410,7 @@ function registerRubyCommand() {
             returns: 'status text',
             unnamedArgumentList: unnamedArgs,
             namedArgumentList: namedArgs,
-            helpString: 'RUBY analyzer control: open panel, check status, force-run tasks, reload config, switch presets, read/write worldbook entries.<br>Examples: <code>/ruby panel</code>, <code>/ruby status</code>, <code>/ruby run task=沛霖内心 json=true</code>, <code>/ruby read 沛霖内心 json=true</code>, <code>/ruby write key=装甲叛客_敌情 var=_rp_content</code>, <code>/ruby reload</code>',
+            helpString: 'RUBY analyzer control: open panel, check status, force-run tasks, reload config, switch presets, read/write worldbook entries.<br>Examples: <code>/ruby panel</code>, <code>/ruby status</code>, <code>/ruby run task=NộiTâm_BáiLâm json=true</code>, <code>/ruby read NộiTâm_BáiLâm json=true</code>, <code>/ruby write key=ThiếtGiáp_QuânTình var=_rp_content</code>, <code>/ruby reload</code>',
             aliases: ['rubyanalyzer'],
             callback: rubyCommandCallback,
         }));

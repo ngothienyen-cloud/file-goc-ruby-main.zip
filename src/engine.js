@@ -766,7 +766,7 @@ export async function forceRun(kind, taskId, options = {}) {
             source,
         }];
     } else if (kind === 'task' || kind === 'tasks') {
-        // spec hỗ trợ nhiều tác vụ phân tách bằng dấu phẩy và phân giải theo tên: 1,3 / 沛霖内心,沛霖生理 / promptKey / từ khóa bắt
+        // spec hỗ trợ nhiều tác vụ phân tách bằng dấu phẩy và phân giải theo tên: 1,3 / NộiTâm_BáiLâm,SinhLý_BáiLâm / promptKey / từ khóa bắt
         const specs = (Array.isArray(taskId) ? taskId : String(taskId ?? '').split(','))
             .map((s) => String(s).trim()).filter(Boolean);
         const resolved = [];

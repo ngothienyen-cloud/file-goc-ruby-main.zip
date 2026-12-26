@@ -96,15 +96,15 @@ Khu vực "Chạy phân tích thủ công" trên giao diện người chơi còn
 
 | Tham số | Mô tả |
 |---|---|
-| spec của `task=` | task id (`1`) / tên tác vụ (`沛霖内心`) / promptKey / outputKey / từ khóa bắt — frontend chỉ cần biết từ khóa mục cũng định vị chính xác; phân tách bằng dấu phẩy để chạy hàng loạt |
+| spec của `task=` | task id (`1`) / tên tác vụ (`NộiTâm_BáiLâm`) / promptKey / outputKey / từ khóa bắt — frontend chỉ cần biết từ khóa mục cũng định vị chính xác; phân tách bằng dấu phẩy để chạy hàng loạt |
 | `json=true` | Trả về JSON có cấu trúc; mặc định trả về tóm tắt dạng văn bản |
 | `all=true` | Toàn bộ tác vụ đang bật |
 
 ### Giao ước trả về (json=true)
 
 ```json
-{"ok":true,"summary":"沛霖内心, 沛霖生理 hoàn tất thực thi (2/2 thành công)","completed":2,"failed":0,
- "tasks":[{"name":"沛霖内心","ok":true,"outputKey":"沛霖内心"}]}
+{"ok":true,"summary":"NộiTâm_BáiLâm, SinhLý_BáiLâm hoàn tất thực thi (2/2 thành công)","completed":2,"failed":0,
+ "tasks":[{"name":"NộiTâm_BáiLâm","ok":true,"outputKey":"NộiTâm_BáiLâm"}]}
 ```
 
 `tasks[].outputKey` là khóa mục sổ thế giới vừa được cập nhật — frontend gọi lần lượt `/ruby read key=<outputKey> json=true` để làm mới từng thẻ tương ứng. Khi tác vụ lỗi, mục đó có `ok:false` kèm `reason`; khi engine đang bận sẽ trả về chuỗi lỗi (`RUBY error: Đã có tác vụ phân tích đang chạy…`), frontend cần xử lý dự phòng khi parse lỗi.
@@ -121,7 +121,7 @@ async function analyzeAndRefresh(specs, rerender) {
         await rerender(t.outputKey);   // bên trong gọi /ruby read + tự render
     }
 }
-// Nút bấm: <button onclick="analyzeAndRefresh('沛霖内心,沛霖生理', rerenderCard)">Phân tích thủ công</button>
+// Nút bấm: <button onclick="analyzeAndRefresh('NộiTâm_BáiLâm,SinhLý_BáiLâm', rerenderCard)">Phân tích thủ công</button>
 ```
 
 Kết hợp với `/ruby read` tạo thành vòng khép kín hoàn chỉnh: `read` (đọc) + `run` (ghi). Vẽ thành thanh trạng thái, từ điển, thanh tiến độ hay gì khác hoàn toàn do frontend quyết định — giao diện không áp đặt định dạng.
@@ -152,7 +152,7 @@ Kết hợp với `/ruby read` tạo thành vòng khép kín hoàn chỉnh: `rea
 ### Giao ước trả về
 
 ```json
-{"ok":true,"book":"ruby-TênNhânVật·剧情分析","uid":12,"created":false,"key":"装甲叛客_敌情"}
+{"ok":true,"book":"ruby-TênNhânVật·剧情分析","uid":12,"created":false,"key":"ThiếtGiáp_QuânTình"}
 ```
 
 Khi thất bại trả về chuỗi `write failed: …` (frontend cần dự phòng lỗi parse).
@@ -168,7 +168,7 @@ Khi thất bại trả về chuỗi `write failed: …` (frontend cần dự ph�
 ```js
 const yaml = serializeEnemies(state.enemies);          // Frontend tuần tự hóa (địch đã xóa không còn trong danh sách)
 await runSlash('/setvar key=_rp_content ' + slashQuote(yaml));   // Truyền qua biến tạm
-const out = await runSlash('/ruby write key=装甲叛客_敌情 var=_rp_content');
+const out = await runSlash('/ruby write key=ThiếtGiáp_QuânTình var=_rp_content');
 const res = JSON.parse(out);                            // {ok, book, uid, created}
 // Sự kiện ruby:chatbooks-changed đã được phát — bên lắng nghe sẽ tự động /ruby read để đọc lại; tại đây cũng có thể chủ động đọc lại
 ```
@@ -193,7 +193,7 @@ const res = JSON.parse(out);                            // {ok, book, uid, creat
 
 ### Giao ước trả về (json=true)
 
-Một mục: `{"uid":12,"book":"ruby-TênNhânVật·剧情分析","keys":["沛霖内心","沛霖"],"comment":"…","content":"…","disabled":false,"constant":false}`
+Một mục: `{"uid":12,"book":"ruby-TênNhânVật·剧情分析","keys":["NộiTâm_BáiLâm","BáiLâm"],"comment":"…","content":"…","disabled":false,"constant":false}`
 Toàn bộ (all=true): mảng cùng cấu trúc; không khớp: `[]` (JSON hợp lệ); lỗi thực thi: chuỗi `read failed: …` (frontend cần dự phòng lỗi parse).
 
 ### Đặc điểm
@@ -212,7 +212,7 @@ async function runSlash(command) {
     throw new Error('Máy chủ không cung cấp giao diện chạy lệnh slash');
 }
 // Ví dụ: lấy phân tích nội tâm (JSON), tự nhận diện trường và render
-const raw = await runSlash('/ruby read key="沛霖内心" json=true');
+const raw = await runSlash('/ruby read key="NộiTâm_BáiLâm" json=true');
 const rec = JSON.parse(raw);           // Khi lỗi raw là chuỗi thông báo — cần try/catch trước
 const fields = parseMyYaml(rec.content); // Cách parse do frontend tự định nghĩa (bắt lỏng các dòng "k: v" là đủ)
 renderMyOwn(rec, fields);              // Render thế nào, nhận diện đặc trưng gì hoàn toàn do frontend quyết định
@@ -226,8 +226,8 @@ RUBY không chỉ chờ frontend chủ động kéo — **sau khi mỗi kết qu
 
 | Thời điểm | detail |
 |---|---|
-| Ngay sau khi ghi xong mỗi kết quả | `{ key: '沛霖内心', keys: ['沛霖内心'], taskName: '沛霖内心' }` |
-| Kết thúc lô (chạy xong cả đợt tác vụ) | `{ keys: ['沛霖内心', '沛霖生理'] }` |
+| Ngay sau khi ghi xong mỗi kết quả | `{ key: 'NộiTâm_BáiLâm', keys: ['NộiTâm_BáiLâm'], taskName: 'NộiTâm_BáiLâm' }` |
+| Kết thúc lô (chạy xong cả đợt tác vụ) | `{ keys: ['NộiTâm_BáiLâm', 'SinhLý_BáiLâm'] }` |
 | Ngay sau khi `/ruby write` ghi xong | `{ key, keys: [key], source: 'write', book, uid, created }` |
 
 Mẫu tiếp nhận cho thanh trạng thái (giống triển khai thanh trạng thái của dự án này):
@@ -264,7 +264,7 @@ Tích hợp quy trình viết thẻ của "Bộ phân tích đa năng / Mục RU
 - **Bước đặc biệt: Tổng hợp thẻ nhân vật - Sổ thế giới chính / Sổ thế giới trò chuyện (Chỉ vào thủ công)**: Đã có sẵn một sổ thế giới và chỉ muốn Ruby đọc hiểu nó rồi xây dựng lại? Bấm thủ công ở mục "Bước đặc biệt" trong bảng viết thẻ — RUBY dùng code kiểm kê toàn bộ mục của sổ thế giới tương ứng (uid, tên mục, từ khóa, từ khóa phụ, vị trí, độ sâu, thứ tự, đèn, chọn lọc, xác suất kích hoạt, độ dài nội dung và xem trước) rồi ghi vào mục kiến thức thường trực 【Hiện trạng sổ thế giới】; Ruby lấy đây làm nguồn duy nhất để báo cáo kiểm kê, thảo luận chiến lược tổng hợp, sau đó xuất danh sách tổng hợp có tham chiếu mục sẵn có — `{"书": "主世界书", "uid": 5}` hoặc `"主世界书:5"` / `"聊天世界书:12"`, **cũng hỗ trợ tên sách bất kỳ** (`{"书": "Tên sách đã nhập", "uid": N}` hoặc `"Tên sách:N"`, sách nhập toàn cục không cần gắn chat/nhân vật), các trường mục (tên mục/từ khóa/vị trí/thứ tự/độ sâu/đèn/từ khóa phụ/bật) bỏ trống = giữ nguyên hiện trạng, điền vào = ghi đè vào thẻ; có thể tra uid thực tế bằng `/ruby read all=true json=true book=TênSách`; tham chiếu mã bản ghi và tham chiếu uid dùng chung được, "nguồn mô tả nhân vật / nguồn lời mở đầu" cũng hỗ trợ. Sổ thế giới chính chỉ đọc không sửa, mục tham chiếu của sổ thế giới trò chuyện được sắp lại theo trường ghi đè; bấm lại thẻ bước là làm mới kiểm kê (uid tính theo lần kiểm kê mới nhất); các mục quy trình RUBY (quy tắc/lộ trình...) tự gắn nhãn cấm tham chiếu; dấu chuyển bước không thể vào bước đặc biệt (tránh AI tự ý nhảy vào)
 - **Nút Tổng hợp thủ công**: Bảng điều khiển viết thẻ "📦 Tổng hợp thủ công" — kiểm tra ngay danh sách `<ruby合成>` ở tầng hiện tại (và lịch sử chat), thấy là bật hộp xác nhận tải xuống; kết hợp với bước đặc biệt để chạy trọn quy trình "Sổ thế giới có sẵn → Kiểm kê → Danh sách → Xuất thẻ một chạm"
 - **Kết thúc phiên**: Bản nháp được giữ lại trong 《ruby写卡初稿》 để mở xem bất cứ lúc nào; "Kết thúc và xóa sạch" sẽ xóa toàn bộ mục viết thẻ do RUBY tạo
-- Dữ liệu viết thẻ được tạo bởi `tools/build-cardwriter-data.mjs` từ thư mục nguồn "RUBY条目", sau khi sửa nội dung chỉ cần chạy lại script
+- Dữ liệu viết thẻ được tạo bởi `tools/build-cardwriter-data.mjs` từ thư mục nguồn "RUBY条目". **Bản tiếng Việt: không chạy lại script này** (cả `tools/build-agent-knowledge.mjs`), vì chúng sinh nội dung tiếng Trung và ghi đè bản dịch; muốn sửa thì sửa thẳng tệp trong `src/`
 
 ## Phân tầng cấu hình (Mô hình lấy thẻ làm trung tâm)
 

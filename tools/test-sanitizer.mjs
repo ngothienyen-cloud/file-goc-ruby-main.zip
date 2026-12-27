@@ -189,3 +189,54 @@ untouched('xóa đi thì câu cụt', [
     'Chưa từng thì ghi là chưa từng.',
     'cực kỳ → bỏ từ này',
 ]);
+
+untouched('phủ định kép và "không chỉ" không phải chuyển ngoặt: vế trước vẫn đúng', [
+    'Cô không phải không yêu anh, mà là sợ.',
+    'Cô không phải chỉ là học trò, mà là người thừa kế.',
+    'Đó không phải là không muốn, mà là không dám nói.',
+]);
+
+untouched('xóa đi thì câu mất vị ngữ hoặc mất chủ ngữ', [
+    'Cô không thể nghi ngờ anh được nữa.',
+    'Bằng chứng không thể nghi ngờ.',
+    'Cô vô thức.',
+    'Cô ấy bất giác.',
+    'Cô vô cùng.',
+    'Cô nằm vô thức trên giường.',
+    'Bệnh nhân vô thức ba ngày liền.',
+    'Trước đây anh chưa từng.',
+    'Mãi mãi là bao lâu?',
+    'Khóe môi cô khẽ nhếch, không nói gì.',
+    'Cô ấy thầm tính toán đường lui, rồi gật đầu.',
+    'Cô thầm tính toán số tiền trong ví, anh thì đứng chờ.',
+    '<b>Rất</b> mệt',
+]);
+
+table('lặp từ, đầu câu, chữ hoa', [
+    ['Cô rất, rất mệt.', 'Cô mệt.'],
+    ['Cô rất, vô cùng mệt.', 'Cô mệt.'],
+    ['Cô vô cùng, cực kỳ mệt.', 'Cô mệt.'],
+    ['Bất giác, cô bật khóc.', 'Cô bật khóc.'],
+    ['Trời tối. Theo bản năng, cô lùi lại.', 'Trời tối. Cô lùi lại.'],
+    ['Ngón tay vô thức run rẩy.', 'Ngón tay run rẩy.'],
+    ['Cô nắm tay anh trong vô thức.', 'Cô nắm tay anh.'],
+    ['Anh ra lệnh bằng giọng trầm thấp, không thể nghi ngờ.', 'Anh ra lệnh.'],
+    ['「Rất tốt」', '「Tốt」'],
+    ['| Tên | Rất mệt |', '| Tên | Mệt |'],
+    ['- [x] Rất quan trọng', '- [x] Quan trọng'],
+    ['Khóe môi cô khẽ nhếch, anh quay đi.', 'Anh quay đi.'],
+]);
+
+table('trạng thái cực đoan đứng sau "trong", "một cách": hạ mức, không xóa mất trạng thái', [
+    ['Cô chìm trong tuyệt vọng.', 'Cô chìm trong bế tắc.'],
+    ['Trong tuyệt vọng, cô gọi cho anh.', 'Trong bế tắc, cô gọi cho anh.'],
+    ['Cô khóc trong đau đớn.', 'Cô khóc trong nỗi đau.'],
+    ['Cô kể lại một cách đau đớn.', 'Cô kể lại trong nỗi đau.'],
+    ['Cô vô cùng, vô cùng nhớ anh.', 'Cô nhớ anh.'],
+]);
+
+untouched('động từ cần bổ ngữ thì không cắt bổ ngữ', [
+    'Áp lực đạt mức cực độ.',
+    'Cô coi mối quan hệ này như một cuộc giao dịch tình cảm, và cô luôn lỗ.',
+    'Cô tuyệt vọng gọi tên anh.',
+]);

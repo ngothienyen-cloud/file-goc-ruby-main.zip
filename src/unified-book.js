@@ -323,15 +323,18 @@ async function apiPost(url, body = {}) {
     }
 }
 
+/** Tên mọi sổ thế giới trên máy chủ; null = không tra được (khác với "không có sổ nào") */
 async function listAllWorldBooks() {
+    // SillyTavern trả mảng { file_id, name }: file_id là tên tệp dùng để đọc/ghi, name chỉ là tên hiển thị
+    const toNames = (list) => list.map((b) => String((b && typeof b === 'object' ? b.file_id ?? b.name : b) ?? '')).filter(Boolean);
     try {
         const data = await apiPost('/api/worldinfo/list', {});
-        if (Array.isArray(data)) return data.map(String);
-        if (Array.isArray(data?.world_names)) return data.world_names.map(String);
-    } catch { /* fall through to ctx worldNames */ }
+        if (Array.isArray(data)) return toNames(data);
+        if (Array.isArray(data?.world_names)) return toNames(data.world_names);
+    } catch { /* máy chủ cũ hoặc lỗi mạng: lấy danh sách phía giao diện */ }
     const c = ctx();
-    if (Array.isArray(c?.worldNames)) return c.worldNames.map(String);
-    return [];
+    const names = typeof c?.getWorldInfoNames === 'function' ? c.getWorldInfoNames() : c?.worldNames;
+    return Array.isArray(names) ? toNames(names) : null;
 }
 
 async function readWorldBookEntries(bookName) {
@@ -389,7 +392,8 @@ async function writeWorldBookEntries(bookName, entriesObj) {
 
 async function ensureWorldBookExists(bookName) {
     const books = await listAllWorldBooks();
-    if (books.includes(bookName)) return;
+    // Không tra được thì tuyệt đối không ghi sổ rỗng: sổ có thể đang chứa dữ liệu. Lần ghi nội dung sau đó tự tạo tệp nếu thiếu
+    if (!books || books.includes(bookName)) return;
     await apiPost('/api/worldinfo/edit', { name: bookName, data: { entries: {} } });
     const c = ctx();
     try {
@@ -415,7 +419,8 @@ async function verifyMetadataPersisted(c, expectedBookName, expectedEntryCount) 
     try {
         let chatData = null;
         if (info.isGroup && info.groupId) {
-            chatData = await apiPost('/api/chats/group/get', { id: info.groupId });
+            // Máy chủ tìm tệp theo mã cuộc trò chuyện, không theo mã nhóm
+            chatData = await apiPost('/api/chats/group/get', { id: info.chatId });
         } else if (info.avatar && info.chatId) {
             const fileName = info.chatId.replace(/\.jsonl$/i, '');
             chatData = await apiPost('/api/chats/get', {
@@ -875,7 +880,7 @@ export async function importBackupJson(file) {
 }
 
 export async function scanOldRubyBooks() {
-    const allBooks = await listAllWorldBooks();
+    const allBooks = await listAllWorldBooks() || [];
     const c = ctx();
     const reg = c?.extensionSettings?.RubyAnalyzer?.generatedChatBooks || {};
 

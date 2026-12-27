@@ -1,3 +1,5 @@
+import { containsKeyword } from './text-match.js';
+
 export function taskPositions(task) {
     // Nhiệm vụ chỉ thủ công (manualOnly): tách khỏi điều phối chu kỳ/đạo diễn, chỉ giữ kích hoạt thủ công /ruby task= và quét từ khóa
     if (task?.manualOnly) return [];
@@ -115,7 +117,6 @@ export function shouldRunByKeywordScan(taskConfig, scanText) {
         ? taskConfig.keywordScanKeywords.map((k) => String(k || '').trim()).filter(Boolean)
         : [];
     if (keywords.length === 0) return { run: true, keywords, matched: [] };
-    const text = String(scanText || '').toLowerCase();
-    const matched = keywords.filter((keyword) => text.includes(keyword.toLowerCase()));
+    const matched = keywords.filter((keyword) => containsKeyword(scanText, keyword, { ignoreCase: true }));
     return { run: matched.length > 0, keywords, matched };
 }

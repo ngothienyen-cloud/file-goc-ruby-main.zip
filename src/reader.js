@@ -589,7 +589,7 @@ export async function getShujukuSummary(books) {
 // ---------- Cổng tóm tắt Bảng ký ức Yuzuki (yuzuki-Memory) ----------
 // Chỉ đọc bảng memory_summary (tóm tắt ký ức) trong chat_metadata.yuzukiMemory, không import module Yuzuki, không phụ thuộc.
 // Bản ghi tóm tắt phủ khoảng chỉ số tin nhắn chat (bắt đầu từ 0, gồm cả tầng người dùng): máy đọc meta.yzmMemoryTask.range (end là khoảng mở),
-// số tầng dạng văn bản là khoảng đóng 'start-end' (nhiều đoạn cách bằng xuống dòng, dấu nối - ~ － — 至 到).
+// số tầng dạng văn bản là khoảng đóng 'start-end' (nhiều đoạn cách bằng xuống dòng, dấu nối - ~ － – — 至 到 đến tới).
 // Ranh giới = đầu cuối chuỗi liên tục tính từ tầng phủ nhỏ nhất của hợp nhất mọi khoảng bản ghi (gồm chỉ số tin nhắn đầu cuối),
 // cùng ngữ nghĩa với lastSummarizedMesId của Tiểu Bạch x, đưa thẳng vào ordinalForIndex của engine để quy đổi.
 
@@ -620,7 +620,7 @@ function yuzukiRecordIntervals(record) {
     }
     const raw = String(record?.values?.['楼层数'] || record?.values?.range || record?.values?.['楼层范围'] || record?.values?.['楼层'] || '');
     const intervals = [];
-    for (const m of raw.matchAll(/(\d+)\s*(?:-|~|－|—|至|到)\s*(\d+)/g)) {
+    for (const m of raw.matchAll(/(\d+)\s*(?:-|~|－|–|—|至|到|đến|tới)\s*(\d+)/g)) {
         let start = Math.max(0, Math.round(Number(m[1])));
         let end = Math.max(0, Math.round(Number(m[2])));
         if (start > end) [start, end] = [end, start];

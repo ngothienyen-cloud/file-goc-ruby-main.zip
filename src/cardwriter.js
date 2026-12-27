@@ -6,6 +6,7 @@ import { ctx, st, q, log, warn } from './env.js';
 import { isAgentMode } from './agent-mode.js';
 import * as config from './config.js';
 import { CARDWRITER_DATA } from './cardwriter-data.js';
+import { namesSimilar, normName } from './text-match.js';
 
 const DRAFT_BOOK = CARDWRITER_DATA.draftBook;
 const DEEP_DEPTH = 0;
@@ -324,19 +325,6 @@ function extractRecordNames(yamlText) {
     return names.filter((n) => n && n.length <= NAME_MAX);
 }
 
-function normName(s) {
-    return String(s || '').toLowerCase().replace(/[\s_-]+/g, '').replace(/[^\p{L}\p{N}]+/gu, '');
-}
-
-export function namesSimilar(a, b) {
-    const na = normName(a);
-    const nb = normName(b);
-    if (!na || !nb) return false;
-    if (na === nb) return true;
-    if (na.length >= 2 && nb.length >= 2) return na.includes(nb) || nb.includes(na);
-    return false;
-}
-
 /** Trích toàn bộ dấu bản ghi trong tin nhắn. Trả về [{action:'new'|'update', num, yaml}] */
 export function extractRecords(text) {
     const out = [];
@@ -487,15 +475,23 @@ async function writeRecord(record, stepId, guard = sessionGuard()) {
         if (exact) {
             target = exact;
         } else {
-            const sameStep = collectRecords(entries).filter((r) => r.stepId === stepId);
-            for (const r of sameStep) {
+            const sameStep = collectRecords(entries).filter((r) => r.stepId === stepId).map((r) => {
                 const e = findEntryIn(entries, r.key);
-                const storedNames = Array.isArray(e?.key) ? e.key.slice(1) : [];
-                if (names.some((n) => storedNames.some((s) => namesSimilar(s, n)))) {
-                    target = e;
-                    log(`[cardwriter] record update: matched ${r.key} by name similarity (mã số ${record.num || '(trống)'} không khớp)`);
-                    break;
-                }
+                return { e, key: r.key, stored: Array.isArray(e?.key) ? e.key.slice(1) : [] };
+            });
+            // Bản ghi trùng nhiều tên nhất; nhiều bản ghi ngang nhau thì tạo mới, không đoán để khỏi ghi đè nhầm người
+            const bestBy = (same) => {
+                const score = (r) => names.filter((n) => r.stored.some((s) => same(s, n))).length;
+                const top = Math.max(0, ...sameStep.map(score));
+                const best = top ? sameStep.filter((r) => score(r) === top) : [];
+                return { found: top > 0, hit: best.length === 1 ? best[0] : null };
+            };
+            // Trùng khít trước ("An" không được rơi vào "Anh Thư"), không có mới xét gần giống
+            const exactName = bestBy((s, n) => normName(s) === normName(n));
+            const hit = exactName.found ? exactName.hit : bestBy(namesSimilar).hit;
+            if (hit) {
+                target = hit.e;
+                log(`[cardwriter] record update: matched ${hit.key} by name similarity (mã số ${record.num || '(trống)'} không khớp)`);
             }
             if (!target) {
                 const num = record.num || nextRecordNum(entries, stepId);

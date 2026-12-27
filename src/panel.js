@@ -14,6 +14,7 @@ import { isDarkMode } from './settings.js';
 import { BUILTIN_REFERENCES, findShadowingKey } from './builtin-refs.js';
 import * as director from './director.js';
 import { getCardScripts, getCardScript } from './script-registry.js';
+import { namesSimilar, normName } from './text-match.js';
 
 const PANEL_ID = 'ra_panel';
 let agentPanelCleanup = null;
@@ -71,22 +72,6 @@ const buildAutoVarName = (entryKey, usedSet = new Set()) => {
     }
     usedSet.add(candidate);
     return candidate;
-};
-
-const normalizeKeyword = (s) => String(s || '')
-    .toLowerCase()
-    .replace(/[\s_-]+/g, '')
-    .replace(/[^\p{L}\p{N}]+/gu, '');
-
-const isKeywordSimilar = (a, b) => {
-    const na = normalizeKeyword(a);
-    const nb = normalizeKeyword(b);
-    if (!na || !nb) return false;
-    if (na === nb) return true;
-    if (na.length >= 2 && nb.length >= 2) {
-        return na.includes(nb) || nb.includes(na);
-    }
-    return false;
 };
 
 function saveUIState() {
@@ -2516,8 +2501,8 @@ async function ensureScannedKeys() {
 }
 
 function promptSelectableKeys(allKeys) {
-    const refNormSet = new Set((ui.refs || []).map((ref) => normalizeKeyword(ref?.entryKey || '')).filter(Boolean));
-    return (Array.isArray(allKeys) ? allKeys : []).filter((key) => !refNormSet.has(normalizeKeyword(key)));
+    const refNormSet = new Set((ui.refs || []).map((ref) => normName(ref?.entryKey || '')).filter(Boolean));
+    return (Array.isArray(allKeys) ? allKeys : []).filter((key) => !refNormSet.has(normName(key)));
 }
 
 function renderRefPool() {
@@ -2742,7 +2727,7 @@ function collectTasksFromUI() {
             if (String(varName || '') === selfOutputVar) return true;
             const outKey = outputKeyByVar.get(String(varName || ''));
             if (!outKey) return true;
-            return !selectedRefKeys.some((refKey) => isKeywordSimilar(refKey, outKey));
+            return !selectedRefKeys.some((refKey) => namesSimilar(refKey, outKey));
         });
     }
     return tasks;
@@ -2772,13 +2757,13 @@ function renderTaskSlots() {
 
     const promptOptions = promptSelectableKeys(ui.scannedKeys || []);
     const promptOptionSet = new Set(promptOptions.map((k) => String(k)));
-    const refNormSet = new Set((ui.refs || []).map((ref) => normalizeKeyword(ref?.entryKey || '')).filter(Boolean));
+    const refNormSet = new Set((ui.refs || []).map((ref) => normName(ref?.entryKey || '')).filter(Boolean));
 
     container.innerHTML = ui.tasks.map((task) => {
         const positions = activePositionsOf(task);
         const positionsStr = positions.join(',') || '';
         const currentPrompt = String(task.promptKey || '').trim();
-        const currentAllowed = !!currentPrompt && !refNormSet.has(normalizeKeyword(currentPrompt));
+        const currentAllowed = !!currentPrompt && !refNormSet.has(normName(currentPrompt));
         let promptOptionsHtml = '<option value="">Vui lòng chọn từ khóa (quét trước)</option>';
         if (currentAllowed && !promptOptionSet.has(currentPrompt)) {
             promptOptionsHtml += `<option value="${h(currentPrompt)}" selected>${h(currentPrompt)} (Hiện tại)</option>`;
@@ -2846,7 +2831,7 @@ function renderTaskSlots() {
                             <div class="task-keyword-scan-list" data-id="${task.id}">${renderKeywordScanRows(task)}</div>
                             <button type="button" class="btn outline small task-keyword-add" data-id="${task.id}">Thêm từ khóa</button>
                             <div class="tip" style="margin-top:6px;padding:6px 8px;font-size:11px;">
-                                Khi tick sẽ quét chính văn trước khi gửi API; không điền từ khóa thì đến chu kỳ vẫn phân tích như thường; điền nhiều từ khóa thì trúng bất kỳ từ nào mới gửi.
+                                Khi tick sẽ quét chính văn trước khi gửi API; không điền từ khóa thì đến chu kỳ vẫn phân tích như thường; điền nhiều từ khóa thì trúng bất kỳ từ nào mới gửi. Từ khóa khớp trọn từ, không phân biệt hoa thường: "ôm" không trúng "hôm nay".
                             </div>
                         </div>
                     </span>

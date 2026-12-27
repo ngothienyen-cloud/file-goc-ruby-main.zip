@@ -1,7 +1,8 @@
 // RUBY Chế độ đạo diễn: tác vụ lập lịch chu kỳ cấu trúc cao.
 // AI đạo diễn chạy một lần ở vị trí 1 mỗi chu kỳ, dựa trên chính văn / lịch sử / độ ưu tiên để lập bảng "vị trí → tác vụ" cho chu kỳ này;
 // engine đánh thức tác vụ thường ở đúng vị trí kế hoạch (dùng nguyên đường ống phân tích của nó), được đạo diễn xếp là chạy (bỏ qua quét từ khóa).
-import { log, warn } from './env.js';
+import { log } from './env.js';
+import { nameContains, namesSimilar, normName } from './text-match.js';
 
 // ---------- Tính vị trí chu kỳ (hàm thuần) ----------
 
@@ -45,21 +46,6 @@ export function extractTaskBrief(content, maxChars = BRIEF_MAX_CHARS) {
         }
     }
     return text.length > maxChars ? `${text.slice(0, maxChars)}…` : text;
-}
-
-// ---------- Khớp tương đồng tên nhân vật (dự phòng khớp id khi đạo diễn xuất tên tác vụ) ----------
-
-function normName(s) {
-    return String(s || '').toLowerCase().replace(/[\s_-]+/g, '').replace(/[^\p{L}\p{N}]+/gu, '');
-}
-
-function namesSimilar(a, b) {
-    const na = normName(a);
-    const nb = normName(b);
-    if (!na || !nb) return false;
-    if (na === nb) return true;
-    if (na.length >= 2 && nb.length >= 2) return na.includes(nb) || nb.includes(na);
-    return false;
 }
 
 // ---------- Lắp ráp lời nhắc ----------
@@ -220,7 +206,7 @@ export function parseDirectorSchedule(text, taskList) {
             let rest = exact;
             const hits = [];
             // Tên dài xét trước và bị gỡ khỏi đoạn, để tên ngắn nằm lọt bên trong không bị tính thêm lần nữa
-            const named = taskList.map((t) => ({ id: t.id, key: normName(t.name) })).filter((t) => t.key.length >= 2).sort((a, b) => b.key.length - a.key.length);
+            const named = taskList.filter((t) => nameContains(part, t.name)).map((t) => ({ id: t.id, key: normName(t.name) })).sort((a, b) => b.key.length - a.key.length);
             for (const t of named) {
                 if (!rest.includes(t.key)) continue;
                 hits.push({ id: t.id, at: exact.indexOf(t.key) });
@@ -246,8 +232,10 @@ export function parseDirectorSchedule(text, taskList) {
             }
             const tm = line.match(/(?:任务|Tác vụ|Nhiệm vụ)\s*[:：]\s*(.+)/i);
             if (tm && Number.isFinite(curPos)) {
-                const taskId = resolveTaskId(tm[1]);
-                if (Number.isFinite(taskId)) assignments.push({ position: curPos, taskId });
+                // Tên tác vụ có thể tự chứa dấu phẩy nên xét trùng khít cả dòng trước, rồi mới tách danh sách "task1, task5"
+                const value = tm[1].replace(/\s#\s.*$/, '');
+                const whole = taskList.find((t) => normName(t.name) && normName(t.name) === normName(value));
+                for (const taskId of whole ? [whole.id] : resolveTaskIds(value)) assignments.push({ position: curPos, taskId });
                 curPos = NaN;
             }
         }

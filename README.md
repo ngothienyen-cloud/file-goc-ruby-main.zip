@@ -185,7 +185,7 @@ const res = JSON.parse(out);                            // {ok, book, uid, creat
 
 | Tham số | Mặc định | Mô tả |
 |---|---|---|
-| `<từ khóa>` / `key=` | Trống | Từ tìm kiếm. Ưu tiên khớp chính xác (tách từng mục trong mảng từ khóa theo dấu phẩy để đối chiếu); không khớp chính xác sẽ lấy mục đầu tiên khớp mờ kiểu chứa |
+| `<từ khóa>` / `key=` | Trống | Từ tìm kiếm. Ưu tiên khớp chính xác (tách từng mục trong mảng từ khóa theo dấu phẩy để đối chiếu); không khớp chính xác thì khớp mờ kiểu chứa, ưu tiên mục chứa trọn từ (`An` lấy `Nội tâm An` trước `Nội tâm Anh Thư`) |
 | `json=true` | Tắt | Trả về bản ghi JSON có cấu trúc; mặc định trả về content dạng văn bản thuần |
 | `all=true` | Tắt | Trả về tất cả mục khớp (mảng JSON); không có từ khóa + all = xuất cả cuốn sách (gồm cả mục disabled) |
 | `book=chat` | chat | `chat` = sổ thế giới trò chuyện (nơi chứa đầu ra phân tích RUBY); `char` = sổ thế giới nhân vật (chính) (nơi chứa thiết lập/mục tham khảo); **tên sách bất kỳ** = sổ thế giới đã nhập toàn cục (không cần gắn kết, sách không tồn tại thì trả rỗng) |
@@ -287,6 +287,7 @@ ruby-analyzer/
     ├── env.js         Truy cập môi trường, trình chạy STscript, nhật ký
     ├── config.js      Schema cấu hình, tầng lưu trữ (toàn cục/gắn nhân vật), cài đặt API
     ├── scheduler.js   Hàm thuần chu kỳ (tính vị trí, gom tác vụ, quét từ khóa)
+    ├── text-match.js  So khớp từ khóa và tên: chữ Latinh khớp trọn từ (`ôm` không trúng `hôm nay`, `An` không trúng `Anh`), chữ Hán khớp chuỗi con
     ├── sanitizer.js   Bộ kiểm duyệt ngoài (lọc cơ học sáo ngữ điều kiện cứng của kho ràng buộc, trúng thay rỗng)
     ├── sanitizer-vi.js Luật sáo ngữ tiếng Việt của bộ kiểm duyệt ngoài (xóa, hạ mức hoặc bỏ vế câu)
     ├── reader.js      Phân loại tin nhắn, đọc tăng tiến, quản lý dấu trang

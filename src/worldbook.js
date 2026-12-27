@@ -1,4 +1,5 @@
 import { ctx, st, q, log, warn } from './env.js';
+import { containsKeyword } from './text-match.js';
 
 export async function getCharBookName() {
     return String(await st('/getcharbook')).trim();
@@ -123,7 +124,9 @@ async function readEntriesFromBook(book, key, { all = false } = {}) {
         const exactUids = new Set(exact.map((r) => r.uid));
         return [...exact, ...fuzzy.filter((r) => !exactUids.has(r.uid))];
     }
-    return exact.length ? [exact[0]] : (fuzzy.length ? [fuzzy[0]] : []);
+    if (exact.length) return [exact[0]];
+    const whole = fuzzy.find((r) => r.keys.some((k) => containsKeyword(k, wanted)));
+    return whole ? [whole] : fuzzy.slice(0, 1);
 }
 
 /**

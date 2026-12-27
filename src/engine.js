@@ -9,6 +9,7 @@ import * as director from './director.js';
 import { BUILTIN_REFERENCES } from './builtin-refs.js';
 import { buildMessages } from './jailbreak.js';
 import { sanitizeReply, summarizeRemoved } from './sanitizer.js';
+import { containsKeyword } from './text-match.js';
 import { applyFormatMarks, resolveMarkVars } from './format-marks.js';
 import { syncScriptMarkers } from './scripts/sex-combat-runtime.js';
 
@@ -730,6 +731,7 @@ export function resolveTask(spec, preset) {
         || tasks.find((t) => t.promptKey === s)
         || tasks.find((t) => t.outputKey === s)
         || tasks.find((t) => (t.keywordScanKeywords || []).includes(s))
+        || tasks.find((t) => containsKeyword(t.displayName, s)) // "An" phải ra "Nội tâm An", không phải "Nội tâm Anh Thư"
         || tasks.find((t) => String(t.displayName || '').includes(s))
         || null;
 }
@@ -1270,7 +1272,9 @@ export async function runPipeline(taskBatch) {
                 const promptKey = taskConfig.promptKey;
                 if (!promptKey) {
                     warn(`task ${taskDisplayName}: no prompt entry configured`);
+                    notify('error', `RUBY: ${taskDisplayName} chưa điền mục lời nhắc`);
                     failedCount++;
+                    runResults.push({ name: taskDisplayName, ok: false, reason: 'Chưa điền mục lời nhắc' });
                     continue;
                 }
                 let promptTemplate = await worldbook.readEntry(charBook, chatBook, promptKey, false);
@@ -1278,6 +1282,7 @@ export async function runPipeline(taskBatch) {
                     warn(`prompt entry not found: ${promptKey}`);
                     notify('error', `RUBY: Không tìm thấy mục lời nhắc ${promptKey}`);
                     failedCount++;
+                    runResults.push({ name: taskDisplayName, ok: false, reason: `Không tìm thấy mục lời nhắc ${promptKey}` });
                     continue;
                 }
 

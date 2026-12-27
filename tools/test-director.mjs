@@ -449,3 +449,29 @@ test('đọc tập trung: mặc định giữ 300 ký tự đầu và cuối, gi
         assert.ok(!sent.includes(mes.slice(0, head + 1)));
     }
 });
+
+test('một vị trí xếp nhiều tác vụ trên cùng dòng: không bỏ rơi tác vụ thứ hai', () => {
+    const tasks = [{ id: 1, name: 'Nội tâm Bái Lâm' }, { id: 5, name: 'Quan hệ, thái độ' }, { id: 7, name: 'Sinh lý Ruby' }];
+    for (const [value, expected] of [
+        ['task1, task5', [1, 5]],
+        ['[task1, task7]', [1, 7]],
+        ['Nội tâm Bái Lâm, Sinh lý Ruby', [1, 7]],
+        ['Quan hệ, thái độ', [5]],
+        ['task1 # xong task5', [1]],
+        ['task7 (Sinh lý Ruby)', [7]],
+    ]) {
+        const { assignments } = parseDirectorSchedule(`\`\`\`yaml\n周期安排:\n- 位置: 3\n  任务: ${value}\n\`\`\``, tasks);
+        assert.deepEqual(assignments, expected.map((taskId) => ({ position: 3, taskId })), value);
+    }
+});
+
+test('khớp tên tác vụ theo cụm tiếng, không theo chuỗi chữ cái', () => {
+    const plan = (value, tasks) => parseDirectorSchedule(`\`\`\`yaml\n周期安排:\n- 位置: 3\n  任务: ${value}\n\`\`\``, tasks).assignments.map((a) => a.taskId);
+    const tasks = [{ id: 1, name: 'Nội tâm Anh Thư' }, { id: 2, name: 'Nội tâm An' }, { id: 3, name: 'NộiTâm_BáiLâm' }, { id: 4, name: '沛霖内心' }];
+    assert.deepEqual(plan('An', tasks), [2]);
+    assert.deepEqual(plan('nội tâm bái lâm', tasks), [3]);
+    assert.deepEqual(plan('Nội tâm Bái Lâm (ưu tiên)', tasks), [3]);
+    assert.deepEqual(plan('沛霖', tasks), [4]);
+    // Chỉ có "An" trong danh sách mà đạo diễn viết "Anh Thư" → không xếp nhầm cho "An"
+    assert.deepEqual(plan('Nội tâm Anh Thư', [tasks[1]]), []);
+});

@@ -1,5 +1,6 @@
 import { ctx, h, log, warn } from './env.js';
 import * as config from './config.js';
+import { containsKeyword } from './text-match.js';
 import * as engine from './engine.js';
 import * as worldbook from './worldbook.js';
 import * as unified from './unified-book.js';
@@ -183,7 +184,7 @@ export function splitArchiveBuckets(entries) {
 
     const isInText = (task, str) => {
         if (!str) return false;
-        return task.keywords.some((kw) => kw.length >= 2 && str.includes(kw));
+        return task.keywords.some((kw) => kw.length >= 2 && containsKeyword(str, kw));
     };
 
     let scene = roleEntries.filter((t) => isInText(t, scope));

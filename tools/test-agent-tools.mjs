@@ -64,9 +64,9 @@ function makeContext({ longContent = false } = {}) {
 const initialBook = () => ({
     title: 'root-level metadata preserved',
     entries: {
-        1: { uid: 1, key: ['alpha'], keysecondary: ['secondary'], comment: 'Alpha', content: 'Original content', customField: { keep: true }, disable: false },
+        1: { uid: 1, key: ['alpha'], keysecondary: ['secondary'], comment: 'Alpha Đèn Lồng', content: 'Original content', customField: { keep: true }, disable: false },
     },
-    originalData: { entries: [{ uid: 1, keys: ['alpha'], secondary_keys: ['secondary'], comment: 'Alpha', content: 'Original content', extensions: { custom: 'retain' } }], keepOriginal: true },
+    originalData: { entries: [{ uid: 1, keys: ['alpha'], secondary_keys: ['secondary'], comment: 'Alpha Đèn Lồng', content: 'Original content', extensions: { custom: 'retain' } }], keepOriginal: true },
     rootUnknown: { preserve: 'yes' },
 });
 
@@ -138,6 +138,10 @@ const getBookId = (tools, kind) => tools.scope.books.find((book) => book.kind ==
     assert.equal(full.beforeHash, list.entries[0].beforeHash);
     const search = await tools.execute('search_entries', { bookId: mainBookId, query: 'secondary' });
     assert.equal(search.entries[0].uid, 1);
+    // Chữ có dấu gõ kiểu tổ hợp (NFD, thường gặp trên macOS) vẫn tìm ra mục lưu kiểu dựng sẵn
+    const byContent = async (query) => (await tools.execute('search_entries', { bookId: mainBookId, query })).count;
+    assert.equal(await byContent('Đèn Lồng'.normalize('NFD')), await byContent('Đèn Lồng'.normalize('NFC')));
+    assert.ok(await byContent('Đèn Lồng'.normalize('NFD')) >= 1);
 
     const updated = await tools.execute('update_entry', {
         bookId: mainBookId, uid: 1, beforeHash: full.beforeHash, patch: { content: 'Updated content', disable: true },

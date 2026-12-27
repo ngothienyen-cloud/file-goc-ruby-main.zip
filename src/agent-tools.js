@@ -625,11 +625,11 @@ export async function createAgentTools({
             }
             case 'search_entries': {
                 const { data } = await getBook(args.bookId);
-                const query = text(args.query).trim().toLocaleLowerCase();
+                const query = text(args.query).normalize('NFC').trim().toLocaleLowerCase();
                 const limit = Math.min(MAX_LIST_LIMIT, Math.max(1, Math.floor(Number(args.limit) || 50)));
                 const matches = Object.entries(data.entries).filter(([, entry]) => {
                     const searchable = [entry?.comment, entry?.content, ...strings(entry?.key), ...strings(entry?.keysecondary)]
-                        .map(text).join('\n').toLocaleLowerCase();
+                        .map(text).join('\n').normalize('NFC').toLocaleLowerCase();
                     return searchable.includes(query);
                 }).slice(0, limit);
                 const entries = await Promise.all(matches.map(async ([uid, entry]) => ({

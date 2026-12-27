@@ -43,7 +43,8 @@ const capitalize = (s) => s.replace(/\p{L}/u, (c) => c.toUpperCase());
 // ---------- Luật xóa / thay từ ----------
 // keep(c): trả về true thì để nguyên. to: chuỗi hoặc hàm (groups, c) thay thế; bỏ trống = xóa.
 
-const loneOrDangling = (c) => (!c.before && !c.after) || (!c.after && DANGLING.test(c.before));
+const BARE_SUBJECT = new RegExp(`^(?:(?:${PRONOUN})(?: (?:ấy|ta))?|\\p{Lu}\\p{L}*(?: \\p{Lu}\\p{L}*)*)$`, 'u');
+const loneOrDangling = (c) => !c.after && (!c.before || DANGLING.test(c.before) || BARE_SUBJECT.test(c.before) || BARE_SUBJECT.test(c.before[0].toLowerCase() + c.before.slice(1)));
 const adverb = (name, source, keep) => ({ name, re: phrase(source), keep: (c) => loneOrDangling(c) || !!keep?.(c) });
 const degree = (source, keep) => adverb('Mức độ cực đoan', source, (c) => NEGATION.test(c.before) || !!keep?.(c));
 const whole = (source, keep) => degree(source, (c) => NEGATED_CLAUSE.test(c.before) || !!keep?.(c));
@@ -51,6 +52,7 @@ const swap = (name, source, to, keep) => ({ name, re: phrase(source), to, keep }
 
 const VOICE_TONE = 'lạnh lùng|lạnh nhạt|lạnh băng|băng lãnh|trầm thấp|trầm khàn|khàn khàn|dịu dàng|nhẹ nhàng|ôn nhu|cưng chiều|e thẹn|cương quyết|kiên quyết|thản nhiên|mê hoặc|đầy từ tính|mỉa mai|trêu chọc|không thể nghi ngờ|không cho phép (?:nghi ngờ|từ chối|phản bác)';
 const SPEAK = 'nói|đáp|hỏi|trả lời|bảo|ra lệnh|thì thầm|thốt';
+const DEGREES = 'rất(?: (?:đỗi|mực|chi là|ư là|là))?(?! nhanh (?:đã|sẽ|sau|thôi|chóng)(?!\\p{L}))|cực k[ỳì](?: là)?|vô cùng(?! (?:tận|vô))';
 const DECIDE = 'nói|đáp|trả lời|gật đầu|lắc đầu|từ chối|đồng ý|ra lệnh';
 
 // Chủ thể là người: đại từ hoặc tên riêng, có thể kèm phó từ. "ánh mắt của cô" thì chủ thể là ánh mắt, không tính
@@ -62,6 +64,8 @@ const isPronoun = (before) => {
 const isPerson = (before) => isPronoun(before)
     || new RegExp(`(?:^|\\s)\\p{Lu}\\p{L}*(?: ${PERSON_ADVERB})*$`, 'u').test(before);
 
+// Tính từ trạng thái làm vị ngữ: sau nó là hết vế hoặc từ nối. "cô tuyệt vọng gọi" thì nó làm trạng ngữ, không thay được
+const STATE_ENDS = new RegExp(`^(?:$|(?:vì|do|bởi|khi|lúc|và|nhưng|như|ở|trước|về|đến|tới)(?!${CH}))`, 'iu');
 const MIND_SUBJECT = /(?:^|\s)(?:tinh thần|cảm xúc|tâm lý|tâm trí|nội tâm|ý chí)(?:\s+\p{L}+){0,4}$/iu;
 
 // Vế trước còn đứng được một mình khi bỏ phần ví von: phải có động từ / tính từ trạng thái
@@ -74,8 +78,8 @@ const keepSimile = (c) => {
 
 const WORD_RULES = [
     // Phủ định tuyệt đối: chạy trước nhóm mức độ để "không bao giờ hoàn toàn" còn là phủ định một phần
-    swap('Mức độ cực đoan', `(không|chưa|chẳng|chả) (?:hề )?bao giờ(?! (?:là|nữa|${PRONOUN})(?!${CH}))`, (g) => g[0], loneOrDangling),
-    swap('Mức độ cực đoan', `(chưa) từng(?: bao giờ)?(?! (?:là|thì|${PRONOUN})(?!${CH}))`, (g) => g[0], loneOrDangling),
+    swap('Mức độ cực đoan', `(không|chưa|chẳng|chả) (?:hề )?bao giờ(?! (?:là|nữa|${PRONOUN})(?!${CH}))`, (g) => g[0], (c) => !c.after),
+    swap('Mức độ cực đoan', `(chưa) từng(?: bao giờ)?(?! (?:là|thì|${PRONOUN})(?!${CH}))`, (g) => g[0], (c) => !c.after),
     swap('Mức độ cực đoan', 'luôn luôn', 'thường', (c) => !c.after || NEGATION.test(c.before)),
 
     // Ví von sáo cũ
@@ -102,44 +106,46 @@ const WORD_RULES = [
     swap('Tương phản cực đoan', '(?:cứ |giống )?như (?:thể )?(?:là )?hai người (?:hoàn toàn )?khác(?: nhau)?', 'khác hẳn'),
 
     // Cảm xúc cực đoan
-    adverb('Cảm xúc cực đoan', '(?:một cách|trong|đến|tới) (?:tuyệt vọng|đau đớn)|một cách trẻ con'),
+    adverb('Cảm xúc cực đoan', 'một cách trẻ con'),
+    swap('Cảm xúc cực đoan', '(?:trong|một cách) tuyệt vọng', 'trong bế tắc'),
+    swap('Cảm xúc cực đoan', '(?:trong|một cách) đau đớn', 'trong nỗi đau'),
     swap('Cảm xúc cực đoan', '(nỗi|sự) tuyệt vọng', (g) => `${g[0]} chán nản`),
-    swap('Cảm xúc cực đoan', 'tuyệt vọng', 'nản lòng', (c) => !isPerson(c.before)),
-    swap('Cảm xúc cực đoan', 'đau đớn', 'đau', (c) => !c.before || endsWith('trong|đến|tới').test(c.before)
-        || (!!c.after && !startsWith('vì|do|bởi|khi|lúc|và|nhưng|như|ở').test(c.after))),
+    swap('Cảm xúc cực đoan', 'tuyệt vọng', 'nản lòng', (c) => !isPerson(c.before) || !STATE_ENDS.test(c.after)),
+    swap('Cảm xúc cực đoan', 'đau đớn', 'đau', (c) => !c.before || !STATE_ENDS.test(c.after)),
     swap('Cảm xúc cực đoan', 'kinh hãi', 'sợ hãi'),
     swap('Cảm xúc cực đoan', 'cuồng h[ỉỷ]', 'mừng rỡ'),
     swap('Cảm xúc cực đoan', 'kích động điên cuồng', 'kích động'),
     swap('Cảm xúc cực đoan', 'sụp đổ', 'suy sụp', (c) => !isPronoun(c.before) && !MIND_SUBJECT.test(c.before)),
 
     // Mức độ cực đoan
-    degree('rất(?: (?:đỗi|mực|chi là|ư là|là))?(?! nhanh (?:đã|sẽ|sau|thôi|chóng)(?!\\p{L}))'),
-    degree('cực k[ỳì](?: là)?'),
-    degree('vô cùng(?! (?:tận|vô))'),
+    // Đứng liền nhau ("rất, vô cùng mệt") thì bỏ cùng lúc: bỏ từng từ một sẽ để lại câu gãy "vô cùng, mệt"
+    degree(`(?:(?:${DEGREES}),? )*(?:${DEGREES})`),
     degree('vạn phần'),
     whole('(?:một cách )?(?:hoàn toàn|triệt để)'),
     whole('(?:một cách )?tuyệt đối', (c) => endsWith('giá trị|số|đa số').test(c.before)),
     degree('một cách (?:sâu sắc|cực đoan)'),
     swap('Mức độ cực đoan', '(ấn tượng|ảnh hưởng|tình cảm|tổn thương|tình yêu|biết ơn|thù hận|cảm động|xúc động) sâu sắc', (g) => g[0]),
-    degree('(?:đến |tới )?(?:mức )?(?:cực độ|tột cùng|tột độ)'),
+    degree('(?:đến |tới )?(?:mức )?(?:cực độ|tột cùng|tột độ)', (c) => endsWith('đạt|lên|ở|chạm|tăng|đẩy|dâng').test(c.before)),
     degree('quá mức(?! (?:cần|cho|quy|bình|giới|\\d))', (c) => endsWith('vượt').test(c.before)),
-    whole('mãi mãi'),
+    whole('mãi mãi(?! là(?!\\p{L}))'),
 
     // Giọng điệu âm sắc
     { name: 'Giọng điệu âm sắc',
-        re: phrase(`(với|bằng|mang|mang theo|dùng) (?:một )?(?:giọng điệu|giọng nói|chất giọng|giọng|ngữ khí|ngữ điệu) (?:đầy |hết sức )?(?:${VOICE_TONE})`),
+        re: phrase(`(với|bằng|mang|mang theo|dùng) (?:một )?(?:giọng điệu|giọng nói|chất giọng|giọng|ngữ khí|ngữ điệu) (?:đầy |hết sức )?(?:${VOICE_TONE})(?:,? (?:và )?(?:${VOICE_TONE}))*`),
         keep: (c, g) => !c.before || (c.after ? !startsWith(`${SPEAK}|rồi|và|khi`).test(c.after) : /^(?:mang|dùng)/iu.test(g[0])) },
     swap('Giọng điệu âm sắc', `khẽ (${SPEAK})`, (g) => g[0]),
     swap('Giọng điệu âm sắc', '(nói|đáp|hỏi) khẽ', (g) => g[0]),
     swap('Giọng điệu âm sắc', 'thì thầm khe khẽ|khe khẽ thì thầm', 'thì thầm'),
-    adverb('Giọng điệu âm sắc', 'không thể nghi ngờ'),
     swap('Giọng điệu âm sắc', `(${DECIDE})(?: một cách)? quả quyết`, (g) => g[0]),
     swap('Giọng điệu âm sắc', `quả quyết (${DECIDE})`, (g) => g[0]),
     swap('Giọng điệu âm sắc', `(giọng(?: nói| điệu)?${WORDS(3)}) (?:để lộ|lộ rõ|lộ ra|lộ|toát lên|toát ra|mang) (?:một )?vẻ`, (g) => g[0], (c) => !c.after),
     swap('Giọng điệu âm sắc', `((?:giọng|lời|câu|nụ cười)${WORDS(4)}) (?:tràn ngập|đầy|nồng nặc) (?:mùi vị|ý vị)`, (g) => g[0], (c) => !c.after),
 
     // Nhãn cảm xúc
-    adverb('Nhãn cảm xúc', '(?:một cách |trong )?vô thức(?! (?:tập thể|của|là)(?!\\p{L}))', (c) => endsWith('cõi|tầng|miền|vùng|phần|sự|tính|cái|trạng thái|hành vi|hành động|động tác|cử chỉ|phản xạ|thói quen').test(c.before)),
+    adverb('Nhãn cảm xúc', `(?:bất giác|theo bản năng|vô thức|dường như),(?= (?:${PRONOUN})(?!${CH}))`, (c) => !!c.before),
+    adverb('Nhãn cảm xúc', '(?:một cách|trong) vô thức'),
+    // "vô thức" đứng sau động từ thường là "bất tỉnh" → chỉ xóa khi nằm giữa chủ ngữ và động từ
+    adverb('Nhãn cảm xúc', 'vô thức(?! (?:tập thể|của|là|\\d|một|hai|ba|suốt|cả)(?!\\p{L}))', (c) => !c.after || !(isPerson(c.before) || endsWith('tay|chân|môi|mắt|đầu').test(c.before))),
     adverb('Nhãn cảm xúc', 'theo bản năng', (c) => endsWith('sống|làm|hành động|phản ứng').test(c.before)),
     adverb('Nhãn cảm xúc', 'bất giác'),
     swap('Nhãn cảm xúc', `((?:trong|nơi) (?:đáy )?(?:lòng|tim|mắt|ngực|lồng ngực)${WORDS(3)})(?: (?:chợt|bỗng|khẽ|lại))* (?:dâng lên|trào dâng|dấy lên|nổi lên|trỗi dậy|thoáng qua|lóe lên|loé lên)(?= (?:một|nỗi|niềm|cảm giác|chút|sự|tia|cơn))`, (g) => `${g[0]} có`),
@@ -150,7 +156,8 @@ const WORD_RULES = [
 
 const SOFTLY = '(?: (?:khẽ|hơi|chợt|bỗng|bất giác|vô thức|dần|trở nên|đã|lại))*';
 const FEELING = 'tình cảm|cảm xúc|niềm tin|tâm lý|quan hệ|tình yêu|trong lòng|nội tâm';
-const LEDGER = 'tính toán|toan tính|tính sổ|gảy bàn tính|đánh bàn tính|kết toán|hạch toán|đối chiếu sổ sách';
+// "thầm tính toán số tiền trong ví": có đối tượng cụ thể tức là thông tin cốt truyện, không phải sáo ngữ
+const LEDGER = '(?:tính toán|toan tính|tính sổ|gảy bàn tính|đánh bàn tính|kết toán|hạch toán|đối chiếu sổ sách)(?=\\s*(?:$|[,.;:!?…]| (?:trong lòng|thiệt hơn|hơn thiệt|lợi hại|được mất)(?!\\p{L})))';
 
 const CLAUSE_RULES = [
     { name: 'Vi biểu cảm quá mức', maxBefore: 0, re: phrase([
@@ -174,15 +181,20 @@ const CLAUSE_RULES = [
 
 const CONDITION = startsWith('nếu|khi|mỗi khi|mỗi lần|lúc|trừ khi|chỉ khi|đến khi|giá|dù|tuy|mặc dù|vì|bởi|do|nhờ|để');
 const TAIL_HAS_MORE = /(?:^|\s)(?:rồi|và|nhưng|còn|nên|khiến|mà|để|khi|lúc|vì|do|bởi)(?!\p{L})/iu;
-const LAST_JOINER = /^(.*\S)\s+(?:và|với|rồi|còn|nhưng|vì|bởi|để|như|trong khi)(?:\s.*)?$/iu;
+const LAST_JOINER = /^(.*\S)\s+(?:và|rồi|còn|nhưng|vì|bởi|để|như|trong khi)(?:\s.*)?$/iu;
 const LEADING_JOINER = /^\s*(?:nhưng|và|còn|song|mà|rồi)\s+/iu;
 
-/** Bỏ đoạn [from, to) rồi nối dấu câu hai bên cho liền */
+// Vế sau tự có chủ thể: đại từ, tên riêng, bộ phận cơ thể hoặc danh từ mở đầu bằng loại từ
+const OWN_SUBJECT = new RegExp(`^(?:(?:${PRONOUN}|tay|chân|mắt|ánh mắt|giọng|môi|sự|nỗi|vẻ|lời|cái|cả|một|hai|những|các)(?!${CH})|\\p{Lu})`, 'u');
+
+/** Bỏ đoạn [from, to) rồi nối dấu câu hai bên cho liền; null = bỏ đi thì câu mất chủ ngữ */
 function dropClause(line, from, to) {
     let head = line.slice(0, from);
     let tail = line.slice(to);
     if (SENTENCE_START.test(head)) {
+        const sameSentence = /^\s*,/u.test(tail);
         tail = tail.replace(/^\s*[,;:.!?…]+\s*/u, '').replace(LEADING_JOINER, '').trimStart();
+        if (sameSentence && !OWN_SUBJECT.test(tail)) return null;
         if (isUpper(line.slice(from, to))) tail = capitalize(tail);
         if (/[.!?…”"]$/u.test(head)) head += tail ? ' ' : '';
     } else {
@@ -200,6 +212,7 @@ function applyClauseRule(line, rule) {
         if (TAIL_HAS_MORE.test(c.after) || CONDITION.test(c.before)) continue;
         const joined = c.before.match(LAST_JOINER);
         let next = null;
+        if (/(?:^|\s)(?:coi|xem|ví)(?!\p{L})/iu.test(c.before)) continue;
         if (joined && countWords(joined[1]) >= 2) {
             const indent = line.slice(c.from, start).length - line.slice(c.from, start).trimStart().length;
             next = line.slice(0, c.from + indent + joined[1].length) + line.slice(c.to);
@@ -213,8 +226,8 @@ function applyClauseRule(line, rule) {
 
 // ---------- Chuyển ngoặt phủ định: chỉ giữ vế sau ----------
 
-// "không phải ai cũng…" là phủ định một phần, không phải chuyển ngoặt
-const REJECTED = '(?!(?:ai|gì|lúc nào|khi nào|bao giờ|ở đâu|\\p{L}+ nào)(?!\\p{L}))[^,.;:!?\\n"“”]{1,60}?';
+// "không phải ai cũng…", "không phải không…", "không phải chỉ…": vế trước vẫn đúng một phần, không phải chuyển ngoặt
+const REJECTED = '(?!(?:là|không|chưa|chẳng|chỉ|mỗi|riêng|ai|gì|lúc nào|khi nào|bao giờ|ở đâu|\\p{L}+ nào)(?!\\p{L}))[^,.;:!?\\n"“”]{1,60}?';
 const CONTRAST_NAME = 'Chuyển ý phủ định';
 const keepContrast = (c) => endsWith('nếu|có|phải chăng').test(c.before);
 const CONTRAST_RULES = [
@@ -240,9 +253,9 @@ function applyWordRule(line, rule, hit) {
         const start = offset + lead.length;
         const end = offset + match.length;
         const c = clauseAround(string, start, end);
-        if (rule.keep?.(c, groups) || (lead === '*' && string[end] === '*')) return match;
+        if (rule.keep?.(c, groups) || (lead === '*' && string[end] === '*') || (lead === '>' && string[end] === '<')) return match;
         hit();
-        const upper = isUpper(match) && SENTENCE_START.test(string.slice(0, start));
+        const upper = isUpper(match) && !/[\p{L}\p{N},;]\s*$/u.test(string.slice(0, start));
         if (rule.to !== undefined) {
             const text = typeof rule.to === 'function' ? rule.to(groups, c) : rule.to;
             return lead + (upper ? capitalize(text) : text);

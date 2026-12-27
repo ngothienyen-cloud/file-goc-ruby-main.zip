@@ -5,6 +5,7 @@ import { EventEmitter } from 'node:events';
 import vm from 'node:vm';
 import test from 'node:test';
 import { CARDWRITER_DATA } from '../src/cardwriter-data.js';
+import * as textMatch from '../src/text-match.js';
 
 const source = await readFile(new URL('../src/cardwriter.js', import.meta.url), 'utf8');
 const clone = (value) => JSON.parse(JSON.stringify(value));
@@ -52,6 +53,7 @@ async function host() {
         './env.js': { ctx: () => c, st, q: JSON.stringify, log() {}, warn() {} },
         './config.js': { getUi: () => ui, saveUi: (patch) => Object.assign(ui, patch) },
         './cardwriter-data.js': { CARDWRITER_DATA },
+        './text-match.js': { ...textMatch },
         './agent-mode.js': { isAgentMode: () => c.chatMetadata?.extensions?.RubyAnalyzer?.agent?.mode === 'agent' },
     };
     const mod = new vm.SourceTextModule(source + '\nexport { buildCharacterCardFromManifest as buildCard, handleGenerationEnded as capture, buildInventoryContent as inventory };', { context });
@@ -328,4 +330,32 @@ test('danh sách tổng hợp chấp nhận nhãn đèn / vị trí tiếng Vi�
     ] }) + '\n```\n</ruby合成>');
     assert.deepEqual(Array.from(manifest.条目, (e) => e.灯位), ['蓝灯', '绿灯', '关闭', '绿灯', 'đỏ']);
     assert.deepEqual([manifest.条目[0].位置, manifest.条目[3].位置], ['角色后', 4]);
+});
+
+test('cập nhật thiếu mã số: tên trùng khít được chọn, không ghi đè nhân vật có tên chứa nó', async () => {
+    const h = await host(); await h.api.startSession('Step1');
+    const say = async (...parts) => { h.c.chat.push({ is_user: false, mes: parts.join('\n') }); await h.api.capture(); };
+    const content = (num) => h.records().find((e) => e.key[0].endsWith(`_${num}`))?.content || '';
+    await say(record('character: Anh Thư\nNghề: Bác sĩ'), record('character: An\nNghề: Thợ may'), record('character: Hoàng Lan\nNghề: Giáo viên'));
+    assert.equal(h.records().length, 3);
+
+    // "An" có bản ghi riêng → vào đúng bản ghi 002, "Anh Thư" còn nguyên
+    await say(record('character: An\nNghề: Chủ tiệm may', '更新条目', ' 编号=""'));
+    assert.match(content('001'), /Bác sĩ/); assert.match(content('002'), /Chủ tiệm may/);
+
+    // "Ho" chỉ là mấy chữ cái đầu của "Hoàng" → là người mới, không ghi đè ai
+    await say(record('character: Ho\nNghề: Đầu bếp', '更新条目', ' 编号="099"'));
+    assert.match(content('003'), /Giáo viên/); assert.equal(h.records().length, 4);
+
+    // Tên gọi tắt trọn từ, chỉ có một ứng viên → vẫn nhận ra như trước
+    await say(record('character: Lan\nNghề: Hiệu trưởng', '更新条目', ' 编号=""'));
+    assert.match(content('003'), /Hiệu trưởng/); assert.equal(h.records().length, 4);
+});
+
+test('cập nhật thiếu mã số mà nhiều bản ghi cùng giống tên: tạo mới thay vì đoán', async () => {
+    const h = await host(); await h.api.startSession('Step1');
+    const say = async (...parts) => { h.c.chat.push({ is_user: false, mes: parts.join('\n') }); await h.api.capture(); };
+    await say(record('character: Lan Anh\nNghề: A'), record('character: Hoàng Lan\nNghề: B'));
+    await say(record('character: Lan\nNghề: C', '更新条目', ' 编号=""'));
+    assert.deepEqual(h.records().map((e) => e.content.match(/Nghề: (.)/)[1]).sort(), ['A', 'B', 'C']);
 });

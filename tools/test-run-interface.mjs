@@ -157,5 +157,21 @@ fakeAiResult = 'x'; // 长度<2 → 内容过短失败
 const r6 = await engine.forceRun('task', '沛霖内心');
 ok(r6.ok === false && r6.failed === 1 && r6.tasks[0].reason === 'Nội dung quá ngắn', '空结果失败: ' + JSON.stringify(r6.tasks[0]));
 
+// 6. Tác vụ thiếu mục lời nhắc phải có mặt trong kết quả, không được báo thành công trọn vẹn
+fakeAiResult = '对user:\n  关系趋势: 更近了';
+preset.tasks.push(
+    { ...preset.tasks[0], id: 4, displayName: 'Mất lời nhắc', promptKey: 'Không tồn tại', outputKey: 'X4' },
+    { ...preset.tasks[0], id: 5, displayName: 'Chưa điền lời nhắc', promptKey: '', outputKey: 'X5' },
+);
+CARD_CONFIG.presets[0].tasks = preset.tasks;
+const r7 = await engine.forceRun('task', '1,4,5');
+ok(r7.ok === false && r7.completed === 1 && r7.failed === 2, 'thiếu lời nhắc tính là thất bại: ' + JSON.stringify(r7));
+ok(r7.tasks.filter((t) => !t.ok).every((t) => t.reason && t.outputKey === undefined), 'có lý do thất bại: ' + JSON.stringify(r7.tasks));
+
+// 7. Tên một phần: ưu tiên khớp trọn từ ("An" không được chọn nhầm "Anh Thư")
+const named = { tasks: [{ id: 1, displayName: 'Nội tâm Anh Thư' }, { id: 2, displayName: 'Nội tâm An' }] };
+ok(resolveTask('An', named)?.id === 2, 'khớp trọn từ trước');
+ok(resolveTask('Anh', named)?.id === 1 && resolveTask('tâm Anh T', named)?.id === 1, 'vẫn dự phòng khớp chuỗi con');
+
 console.log(fails === 0 ? '\n=== /ruby run 手动分析接口全部测试通过 ===' : `\n=== ${fails} 项失败 ===`);
 process.exit(fails ? 1 : 0);

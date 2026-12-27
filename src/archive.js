@@ -9,7 +9,7 @@ import * as unified from './unified-book.js';
  *
  * Phần trình xem được chuyển thể từ kịch bản "RUBY Sổ thế giới trò chuyện thống nhất & Trình xem phân tích":
  * Đọc sổ thế giới trò chuyện của cuộc trò chuyện hiện tại, hiển thị các mục phân tích theo nhóm Có mặt / Lịch sử / Cố định,
- * có thể làm mới, kích hoạt nhiệm vụ phân tích tương ứng, chuyển chế độ ngày/đêm. Trình xem được nhúng trong tab bảng người chơi.
+ * có thể làm mới, kích hoạt tác vụ phân tích tương ứng, chuyển chế độ ngày/đêm. Trình xem được nhúng trong tab bảng người chơi.
  *
  * Trung tâm quản lý giữ nguyên 3 tab của kịch bản: "Tổng quan hợp nhất / Dọn sổ cũ / Cài đặt bảo vệ",
  * động cơ chuyển nóng một sổ nằm trong unified-book.js.
@@ -205,6 +205,14 @@ function stripMd(s) {
     return String(s || '').replace(/\*\*/g, '').replace(/^#+\s*/, '').trim();
 }
 
+/** Tách "khóa: giá trị"; dấu hai chấm trong giờ (10:30) hoặc URL không phải dấu tách */
+function splitKeyValue(line, re) {
+    const m = line.match(re);
+    if (!m) return null;
+    const rest = line.slice(m[1].length + 1);
+    return rest.startsWith('//') || (/\d$/.test(m[1]) && /^\d{2}/.test(rest)) ? null : m;
+}
+
 export function renderViewerHtml(task, rawText) {
     const cleaned = String(rawText || '')
         .replace(/<\/?[^>\n]*(?:分析|内心|关系|台账|物语|生理|态度|行动|phân tích|nội tâm|quan hệ|sinh lý|thái độ|hành động)[^>\n]*>/gi, '')
@@ -229,7 +237,7 @@ export function renderViewerHtml(task, rawText) {
             return;
         }
         const cleanT = stripMd(t);
-        const kv = cleanT.match(/^([^:：\-•*][^:：]{0,26})[:：]\s*(.*)$/);
+        const kv = splitKeyValue(cleanT, /^([^:：\-•*][^:：]{0,60})[:：]\s*(.*)$/);
         if (indent === 0 && kv && !/^[-*•]\s+/.test(t)) {
             cur = { title: kv[1].trim(), rows: [] };
             if (kv[2].trim()) cur.rows.push({ type: 'text', val: kv[2].trim() });
@@ -242,7 +250,7 @@ export function renderViewerHtml(task, rawText) {
         }
         if (/^[-*•]\s+/.test(t)) {
             const item = stripMd(t.replace(/^[-*•]\s+/, '').trim());
-            const ikv = item.match(/^([^:：]{1,22})[:：]\s*(.+)$/);
+            const ikv = splitKeyValue(item, /^([^:：]{1,48})[:：]\s*(.+)$/);
             if (ikv) cur.rows.push({ type: 'kv', k: ikv[1].trim(), v: ikv[2].trim() });
             else cur.rows.push({ type: 'li', val: item });
         } else if (kv) {
@@ -277,7 +285,7 @@ function viewerShellHtml() {
         <button type="button" class="rv-ghost rv-manage" title="Mở tổng quan sổ thế giới thống nhất & cài đặt bảo vệ">Kho sách</button>
         <button type="button" class="rv-ghost rv-icon rv-mode" title="Chuyển chế độ ngày / đêm"></button>
         <button type="button" class="rv-ghost rv-refresh" title="Đọc lại sổ thế giới của cuộc trò chuyện hiện tại">Làm mới</button>
-        <button type="button" class="rv-run" title="Chạy thủ công nhiệm vụ phân tích tương ứng với mục hiện tại">Phân tích</button>
+        <button type="button" class="rv-run" title="Chạy thủ công tác vụ phân tích tương ứng với mục hiện tại">Phân tích</button>
       </div>
       <div class="rv-seg-bar">
         <button type="button" class="rv-seg active" data-page="scene">Có mặt <span class="rv-seg-cnt">0</span></button>
@@ -375,7 +383,7 @@ function updateRunButton(root) {
     if (state.busy) {
         btn.disabled = true;
         btn.textContent = 'Đang phân tích…';
-        btn.title = 'Đang thực thi nhiệm vụ phân tích';
+        btn.title = 'Đang thực thi tác vụ phân tích';
         return;
     }
     btn.textContent = 'Phân tích';
@@ -383,8 +391,8 @@ function updateRunButton(root) {
     const task = item ? findConfiguredTask(item) : null;
     btn.disabled = !task;
     btn.title = task
-        ? `Chạy thủ công nhiệm vụ phân tích "${task.displayName}"`
-        : (item ? 'Không tìm thấy nhiệm vụ phân tích đang bật tương ứng (có thể cấu hình outputKey / tên nhiệm vụ ở giao diện tác giả)' : 'Hãy chọn một mục phân tích trước');
+        ? `Chạy thủ công tác vụ phân tích "${task.displayName}"`
+        : (item ? 'Không tìm thấy tác vụ phân tích đang bật tương ứng (có thể cấu hình outputKey / tên tác vụ ở giao diện tác giả)' : 'Hãy chọn một mục phân tích trước');
 }
 
 function renderHeader(root) {
@@ -524,7 +532,7 @@ async function runCurrentEntry(root) {
     if (!item) return;
     const task = findConfiguredTask(item);
     if (!task) {
-        toast('Không tìm thấy nhiệm vụ phân tích đang bật tương ứng với mục hiện tại', 'warning');
+        toast('Không tìm thấy tác vụ phân tích đang bật tương ứng với mục hiện tại', 'warning');
         return;
     }
     state.busy = true;

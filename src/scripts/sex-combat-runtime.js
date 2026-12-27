@@ -385,7 +385,7 @@ export function createScriptRuntime(dependencies = {}) {
                 const rosterLine = config.rosterFormat === 'loose'
                     ? `${roster.field}: Nhân vật A, Nhân vật B`
                     : `${roster.field}:\n- Nhân vật A\n- Nhân vật B`;
-                const first = `<${trigger.tag}>\n${trigger.field}：${value}${sameBlock ? '\n' + rosterLine : ''}\n</${trigger.tag}>`;
+                const first = `<${trigger.tag}>\n${trigger.field}: ${value}${sameBlock ? '\n' + rosterLine : ''}\n</${trigger.tag}>`;
                 return sameBlock ? first : first + `\n<${roster.tag}>\n${rosterLine}\n</${roster.tag}>`;
             };
             const inactiveValue = trigger.value === 'SFW' ? 'NSFW' : 'SFW';

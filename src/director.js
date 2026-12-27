@@ -25,7 +25,7 @@ export function directorRound(aiCount, anchor, cycleLength) {
 }
 
 // ---------- Tự động trích xuất mô tả ngắn tác vụ ----------
-// Khi tác giả chưa viết tay mô tả, tự bắt khoảng 200 chữ quanh từ đánh dấu trong nội dung mục lời nhắc làm mô tả lát cắt.
+// Khi tác giả chưa viết tay mô tả, tự bắt khoảng 200 ký tự quanh từ đánh dấu trong nội dung mục lời nhắc làm mô tả lát cắt.
 
 const BRIEF_MARKERS = ['该任务是为了', '任务说明', '任务简介', '任务目标', '任务内容', '本任务', 'Tác vụ này nhằm', 'Mô tả tác vụ', 'Mục tiêu tác vụ', 'Nhiệm vụ này nhằm', 'Mô tả nhiệm vụ', 'Mục tiêu nhiệm vụ'];
 const BRIEF_MAX_CHARS = 200;
@@ -37,7 +37,7 @@ export function extractTaskBrief(content, maxChars = BRIEF_MAX_CHARS) {
         .trim();
     if (!text) return '';
     for (const marker of BRIEF_MARKERS) {
-        const i = text.indexOf(marker);
+        const i = text.search(new RegExp(marker, 'iu'));
         if (i >= 0) {
             const start = Math.max(0, i - 40);
             const slice = text.slice(start, start + maxChars + 40).trim();

@@ -55,7 +55,7 @@ const makeDefaultDirectorApi = () => ({
 
 export const makeDefaultPreset = () => ({
     id: 'default',
-    name: 'Phương án mặc định',
+    name: 'Bộ mặc định',
     description: '',
     referencePool: [],
     tasks: [],
@@ -96,7 +96,7 @@ export function normalizeApiProfile(raw) {
     const provider = p.provider === 'main' ? 'main' : 'custom';
     return {
         id: String(p.id || `api_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`),
-        name: String(p.name || 'Phương án API chưa đặt tên').trim().slice(0, 80) || 'Phương án API chưa đặt tên',
+        name: String(p.name || 'Bộ API chưa đặt tên').trim().slice(0, 80) || 'Bộ API chưa đặt tên',
         provider,
         url: provider === 'custom' ? String(p.url || '').trim().replace(/\/+$/, '') : '',
         // Khóa văn bản thuần chỉ lưu ở extensionSettings cục bộ; không tham gia chuẩn hóa/xuất dữ liệu thẻ ở đây.
@@ -293,7 +293,7 @@ export function normalizePreset(raw) {
     const p = (raw && typeof raw === 'object') ? raw : {};
     const preset = makeDefaultPreset();
     preset.id = String(p.id || `preset_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`);
-    preset.name = String(p.name || 'Phương án chưa đặt tên');
+    preset.name = String(p.name || 'Bộ chưa đặt tên');
     preset.description = String(p.description || '');
     preset.referencePool = Array.isArray(p.referencePool)
         ? p.referencePool.map((r) => ({
@@ -317,7 +317,10 @@ export function normalizePreset(raw) {
     mergedDirector.cycleLength = Math.max(2, Math.round(Number(rawDirector.cycleLength) || DEFAULT_DIRECTOR.cycleLength));
     mergedDirector.aggressive = !!rawDirector.aggressive;
     mergedDirector.minSpacing = Math.max(0, Math.round(Number(rawDirector.minSpacing) || 0));
-    mergedDirector.retryLimit = Math.min(10, Math.max(0, Math.round(Number(rawDirector.retryLimit) ?? DEFAULT_DIRECTOR.retryLimit)));
+    // Number(undefined) = NaN nên "??" không bao giờ rơi về mặc định; null là dấu vết NaN từng lưu vào thẻ JSON
+    const rawRetry = rawDirector.retryLimit;
+    const retry = rawRetry === null || rawRetry === undefined || rawRetry === '' ? NaN : Number(rawRetry);
+    mergedDirector.retryLimit = Number.isFinite(retry) ? Math.min(10, Math.max(0, Math.round(retry))) : DEFAULT_DIRECTOR.retryLimit;
     mergedDirector.useReferences = Array.isArray(rawDirector.useReferences) ? rawDirector.useReferences.map(String) : [];
     // Tuyệt đối không đưa khóa vào thẻ: API đạo diễn là cài đặt toàn cục phía người chơi (store.directorApi), không đi theo thẻ nhân vật;
     // các trường dạng khóa còn sót lại từ bản cũ (apiMode/customApi/api) đều bị loại bỏ
@@ -694,7 +697,7 @@ export function parseImportTemplate(raw) {
         throw new Error('Không phải tệp mẫu cấu hình RUBY hợp lệ');
     }
     if (!hasPresets && !hasLegacy) {
-        throw new Error('Nội dung mẫu trống (không tìm thấy dữ liệu phương án)');
+        throw new Error('Nội dung mẫu trống (không tìm thấy dữ liệu bộ cấu hình)');
     }
 
     let presets;
@@ -705,7 +708,7 @@ export function parseImportTemplate(raw) {
     } else if (hasLegacy) {
         const single = normalizePreset({
             id: String(data.activePresetId || 'default'),
-            name: 'Phương án đã nhập',
+            name: 'Bộ đã nhập',
             description: '',
             referencePool: Array.isArray(data.referencePool) ? data.referencePool : [],
             tasks: Array.isArray(data.tasks) ? data.tasks : [],

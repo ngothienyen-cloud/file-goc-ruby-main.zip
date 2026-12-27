@@ -248,7 +248,7 @@ export function incrementalRead(taskKey, customTags = [], options = {}) {
         // Đọc tập trung (skim): mỗi tầng chỉ giữ head chữ đầu + tail chữ cuối — lập lịch đạo diễn không cần toàn văn, các tham khảo khác giữ nguyên
         if (options.skim && Number.isFinite(options.skim.head) && options.skim.head >= 0 && text.length > (options.skim.head || 0) + (options.skim.tail || 0)) {
             const headPart = text.slice(0, options.skim.head);
-            const tailPart = (options.skim.tail || 0) > 0 ? `……${text.slice(-options.skim.tail)}` : '……';
+            const tailPart = (options.skim.tail || 0) > 0 ? `…${text.slice(-options.skim.tail)}` : '…';
             text = `${headPart}${tailPart}`;
         }
         if (text) lines.push(`【${role}】${text}`);
@@ -329,14 +329,14 @@ export function renderLittleWhiteBoxSummary(s) {
         for (const arc of s.arcs.slice(0, 12)) {
             const name = arc?.name || arc?.title || arc?.label || '';
             const desc = arc?.description || arc?.summary || arc?.progress || '';
-            if (name || desc) lines.push(`  - ${name}${desc ? `：${desc}` : ''}`);
+            if (name || desc) lines.push(`  - ${name}${desc ? `: ${desc}` : ''}`);
         }
     }
 
     if (s.events.length > 0) {
         lines.push('Sự kiện chính:');
         for (const ev of s.events.slice(0, 40)) {
-            const people = Array.isArray(ev?.participants) && ev.participants.length > 0 ? `［${ev.participants.join('/')}］` : '';
+            const people = Array.isArray(ev?.participants) && ev.participants.length > 0 ? `[${ev.participants.join('/')}] ` : '';
             const summary = String(ev?.summary || '').trim();
             const moments = Array.isArray(ev?.moments) ? ev.moments.map((m) => String(m?.text || '').trim()).filter(Boolean) : [];
             if (!summary && moments.length === 0) continue;
@@ -804,7 +804,7 @@ function renderBaibaibookSummary(s) {
             if (inner) parts.push(`Thiện cảm nội tâm: ${inner}`);
             if (outer) parts.push(`Thái độ bên ngoài: ${outer}`);
             if (npc.affinityNote) parts.push(`Ghi chú thiện cảm: ${npc.affinityNote}`);
-            if (parts.length > 1) lines.push(`  - ${parts.join('；')}`);
+            if (parts.length > 1) lines.push(`  - ${parts.join('; ')}`);
         }
     }
 
@@ -818,7 +818,7 @@ function renderBaibaibookSummary(s) {
             if (item.location) parts.push(`Vị trí: ${item.location}`);
             if (item.quantity !== undefined && item.quantity !== null) parts.push(`Số lượng: ${item.quantity}`);
             if (item.status) parts.push(`Trạng thái: ${item.status}`);
-            if (parts.length > 1) lines.push(`  - ${parts.join('；')}`);
+            if (parts.length > 1) lines.push(`  - ${parts.join('; ')}`);
         }
     }
 
@@ -831,7 +831,7 @@ function renderBaibaibookSummary(s) {
             if (log.item) parts.push(log.item);
             if (log.detail) parts.push(log.detail);
             if (log.floor !== undefined && log.floor !== null) parts.push(`Tầng: ${log.floor}`);
-            if (parts.length > 0) lines.push(`  - ${parts.join('；')}`);
+            if (parts.length > 0) lines.push(`  - ${parts.join('; ')}`);
         }
     }
 
@@ -843,7 +843,7 @@ function renderBaibaibookSummary(s) {
             if (plan.title) parts.push(plan.title);
             if (plan.description) parts.push(plan.description);
             if (plan.status) parts.push(`Trạng thái: ${plan.status}`);
-            if (parts.length > 0) lines.push(`  - ${parts.join('；')}`);
+            if (parts.length > 0) lines.push(`  - ${parts.join('; ')}`);
         }
     }
 
@@ -855,7 +855,7 @@ function renderBaibaibookSummary(s) {
             if (scene.name) parts.push(scene.name);
             if (scene.path) parts.push(`Đường dẫn: ${scene.path}`);
             if (scene.description) parts.push(scene.description);
-            if (parts.length > 0) lines.push(`  - ${parts.join('；')}`);
+            if (parts.length > 0) lines.push(`  - ${parts.join('; ')}`);
         }
     }
 
@@ -868,7 +868,7 @@ function renderBaibaibookSummary(s) {
             if (detail.text) parts.push(detail.text);
             if (Array.isArray(detail.topics) && detail.topics.length > 0) parts.push(`Chủ đề: ${detail.topics.join(', ')}`);
             if (detail.tier) parts.push(`Tầng bậc: ${detail.tier}`);
-            if (parts.length > 0) lines.push(`  - ${parts.join('；')}`);
+            if (parts.length > 0) lines.push(`  - ${parts.join('; ')}`);
         }
     }
 

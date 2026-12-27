@@ -342,9 +342,9 @@ function buildConfigPanel(root, context, current, message = '') {
     const regexReady = isSexCombatRegexReady(currentContext?.characters?.[currentContext?.characterId], currentContext?.extensionSettings, config);
     const input = (id, label, value, type = 'text') => `<label class="form-row"><span class="form-label">${label}</span><input id="${id}" class="w200" type="${type}" ${type === 'number' ? 'min="0" step="any"' : ''} value="${h(value)}"></label>`;
     root.innerHTML = `<div class="form-section"><div class="form-header blue">Đấu tình đa dụng</div><div class="form-body">
-        <p class="tip">Máy trạng thái Ruby phụ trách kết toán; Scoped Regex phụ trách hiển thị UI nhỏ trong tin nhắn và tước bỏ dấu kết thúc khỏi prompt của mô hình. Khi cài đặt chỉ cấp quyền scoped Regex cho nhân vật hiện tại, không bật lại tiện ích Regex đang bị tắt toàn cục.</p>
+        <p class="tip">Máy trạng thái Ruby phụ trách kết toán; Scoped Regex phụ trách hiển thị UI nhỏ trong tin nhắn và tước bỏ dấu kết thúc khỏi prompt của model. Khi cài đặt chỉ cấp quyền scoped Regex cho nhân vật hiện tại, không bật lại tiện ích Regex đang bị tắt toàn cục.</p>
         <div id="sc-regex-status" class="status-box ${regexReady ? '' : 'error'}">UI nhỏ trong tin nhắn & lọc dấu: ${regexReady ? 'Đã bật' : 'Chưa bật; nhấn Lưu và cài đặt Regex để có hiệu lực'}</div>
-        <label class="form-row"><span class="form-label">Bật kịch bản</span><input id="sc-enabled" type="checkbox" ${config.enabled ? 'checked' : ''}></label>
+        <label class="form-row"><span class="form-label">Bật script</span><input id="sc-enabled" type="checkbox" ${config.enabled ? 'checked' : ''}></label>
         <div class="form-header blue">Phán định kích hoạt</div>
         ${input('sc-trigger-tag', 'Thẻ XML', config.trigger.tag)}${input('sc-trigger-field', 'Trường', config.trigger.field)}${input('sc-trigger-value', 'Giá trị kích hoạt', config.trigger.value)}
         <label class="form-row"><span class="form-label">Đèn xanh dương phán định mặc định</span><input id="sc-default-judgment" type="checkbox" ${config.defaultJudgment ? 'checked' : ''}></label>
@@ -357,14 +357,14 @@ function buildConfigPanel(root, context, current, message = '') {
         <div class="form-header blue">Báo cáo hành động & dấu hiển thị</div>
         ${input('sc-action-tag', 'XML hành động', config.actionTag)}${input('sc-marker', 'Tên dấu', config.marker)}
         <label class="form-row"><span class="form-label">Giao thức điều kiện tầng đầu thường trực</span><input id="sc-pre-scene-protocol" type="checkbox" ${config.preSceneProtocol ? 'checked' : ''}></label>
-        <p class="tip">Mặc định tắt. Khi bật, ngay cả khi chưa vào cảnh cũng tiêm nhắc nhở khai báo có điều kiện để hỗ trợ tầng đầu xuất báo cáo hành động; khi tắt chỉ tiêm giao thức khai báo trong lúc ván đang diễn ra. Độc lập với đèn xanh dương phán định mặc định, sửa xong lưu cấu hình kịch bản sẽ có hiệu lực.</p>
+        <p class="tip">Mặc định tắt. Khi bật, ngay cả khi chưa vào cảnh cũng tiêm nhắc nhở khai báo có điều kiện để hỗ trợ tầng đầu xuất báo cáo hành động; khi tắt chỉ tiêm giao thức khai báo trong lúc ván đang diễn ra. Độc lập với đèn xanh dương phán định mặc định, sửa xong lưu cấu hình script sẽ có hiệu lực.</p>
         <label class="form-row"><span class="form-label">Điểm neo chèn</span><select id="sc-marker-anchor"><option value="report" ${config.markerAnchor === 'report' ? 'selected' : ''}>Sau khi đóng báo cáo hành động</option><option value="trigger" ${config.markerAnchor === 'trigger' ? 'selected' : ''}>Sau khi đóng XML kích hoạt</option></select></label>
         <p class="tip">Dấu chiếm riêng một dòng, chỉ chèn sau điểm neo đầy đủ đã chọn; không có điểm neo thì không chèn, không dự phòng. Khi cài đặt sẽ đồng bộ ẩn hiển thị trò chuyện của XML cảnh, nhân vật và hành động, văn bản gốc và prompt vẫn giữ nguyên. Sau khi đổi tên vui lòng cập nhật Regex.</p>
         <div class="form-header blue">Kinh nghiệm mặc định & sổ gốc nhân vật</div>
         ${input('sc-default-exp', 'Kinh nghiệm chưa đăng ký', config.defaultExperience, 'number')}<span id="sc-default-level">${sexCombatLevelName(config.defaultExperience)}</span>
         <div id="sc-character-list">${config.characters.map((entry, index) => `<div class="form-row" data-character="${index}"><input class="sc-name w200" aria-label="Tên nhân vật" value="${h(entry.name)}"><input class="sc-exp w120" aria-label="Số lần kinh nghiệm" type="number" min="0" step="any" value="${entry.experience}"><span class="sc-level">${sexCombatLevelName(entry.experience)}</span><button type="button" class="sc-del btn red small" data-index="${index}">Xóa</button></div>`).join('') || '<p class="tip">Nhân vật chưa đăng ký mặc định kinh nghiệm là 10, có thể điều chỉnh.</p>'}</div>
         <div class="form-row sc-character-add-row"><input id="sc-character-name" class="w200" aria-label="Tên nhân vật mới" placeholder="Tên nhân vật"><input id="sc-character-exp" class="w120" aria-label="Kinh nghiệm mới" type="number" min="0" step="any" value="${config.defaultExperience}"><span id="sc-new-level">${sexCombatLevelName(config.defaultExperience)}</span><button type="button" id="sc-character-add" class="btn outline small">Thêm nhân vật</button></div>
-        <div class="btn-row sc-save-row"><button type="button" id="sc-save" class="btn blue">Lưu cấu hình kịch bản</button><button type="button" id="sc-install-regex" class="btn outline">Lưu và cài đặt / cập nhật Regex thẻ</button></div>
+        <div class="btn-row sc-save-row"><button type="button" id="sc-save" class="btn blue">Lưu cấu hình script</button><button type="button" id="sc-install-regex" class="btn outline">Lưu và cài đặt / cập nhật Regex thẻ</button></div>
         <div id="sc-feedback" class="status-box" role="status">${h(message || 'Có thể thêm, sửa hoặc xóa liên tục nhân vật không giới hạn số lượng; hoàn tất nhấn Lưu. Cấp bậc hiển thị theo thời gian thực dựa trên kinh nghiệm.')}</div>
     </div></div>`;
 
@@ -390,7 +390,7 @@ function buildConfigPanel(root, context, current, message = '') {
     async function saveDraft(draft, withRegex = false) {
         if (saving) return;
         const errors = validate(draft);
-        if (errors.length) { feedback(errors.join('；'), true); return; }
+        if (errors.length) { feedback(errors.join('; '), true); return; }
         saving = true;
         try {
             const c = withRegex ? ctx() : null;
@@ -399,7 +399,7 @@ function buildConfigPanel(root, context, current, message = '') {
             const result = await context.save((scriptConfig) => { Object.assign(scriptConfig, next); });
             if (result === false || result?.ok === false) throw new Error(result?.errors?.join('; ') || result?.message || 'Lưu cấu hình thất bại');
             if (withRegex) await installRegex(next, target);
-            buildConfigPanel(root, context, next, withRegex ? 'Đã lưu cấu hình, Regex hiển thị bảng và tước prompt đã được cập nhật.' : 'Đã lưu cấu hình kịch bản.');
+            buildConfigPanel(root, context, next, withRegex ? 'Đã lưu cấu hình, Regex hiển thị bảng và tước prompt đã được cập nhật.' : 'Đã lưu cấu hình script.');
         } catch (error) { feedback(`${withRegex ? 'Lưu / Cài đặt' : 'Lưu'} thất bại: ${error?.message || error}`, true); }
         finally { saving = false; }
     }
@@ -417,7 +417,7 @@ function buildConfigPanel(root, context, current, message = '') {
         const draft = readForm();
         draft.characters.push({ name: value('sc-character-name'), experience: value('sc-character-exp') });
         const errors = validate(draft);
-        if (errors.length) { feedback(errors.join('；'), true); return; }
+        if (errors.length) { feedback(errors.join('; '), true); return; }
         buildConfigPanel(root, context, draft, `Đã thêm nhân vật, tổng cộng ${draft.characters.length} người; chưa lưu, vui lòng chỉnh sửa xong rồi nhấn Lưu.`);
     });
     root.querySelectorAll('.sc-del').forEach((button) => button.addEventListener('click', () => {

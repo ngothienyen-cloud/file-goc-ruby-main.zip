@@ -1365,7 +1365,7 @@ export async function runPipeline(taskBatch) {
 
                 for (const [key, value] of Object.entries(variables)) {
                     const regex = new RegExp(`\\{\\{${key}\\}\\}`, 'g');
-                    promptTemplate = promptTemplate.replace(regex, value || UNSET_VALUE);
+                    promptTemplate = promptTemplate.replace(regex, () => value || UNSET_VALUE); // Hàm thay thế: giữ nguyên $&, $$ trong nội dung
                 }
 
                 notify('info', `🔄 ${taskDisplayName} đang phân tích... (${taskIndex + 1}/${taskBatch.length})`, { timeOut: 3000 });

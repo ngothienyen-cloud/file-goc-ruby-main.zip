@@ -166,7 +166,7 @@ async function callViaTavernService({ apiCfg, genParams, messages, signal }) {
         if (!text.trim()) {
             // Chẩn đoán: luồng chạy xong nhưng văn bản tích lũy trống — in ra số chunk và hình dạng gốc của chunk cuối,
             // phân biệt ba trường hợp: điểm cuối thực sự không trả văn bản (chặn an toàn/vỏ luồng giả rỗng),
-            // chỉ trả reasoning_content (mô hình suy luận không xuất chính văn), hình dạng trường chunk không khớp
+            // chỉ trả reasoning_content (model suy luận không xuất chính văn), hình dạng trường chunk không khớp
             warn(`streaming finished with empty text: ${chunkCount} chunk(s) received, last chunk = ${lastChunkDump || '(no chunks)'}`);
             throw new Error('API trả về nội dung trống');
         }
@@ -202,7 +202,7 @@ async function callViaBackendEndpoint({ apiCfg, genParams, messages, forceNonStr
     const payload = buildGenerationPayload({ apiCfg, genParams, messages });
     if (forceNonStream) payload.stream = false;
     if (!payload.reverse_proxy && !payload.custom_url) throw new Error('Chưa cấu hình địa chỉ API');
-    if (!payload.model) throw new Error('Chưa cấu hình tên mô hình');
+    if (!payload.model) throw new Error('Chưa cấu hình tên model');
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort('timeout'), REQUEST_TIMEOUT_MS);
@@ -406,7 +406,7 @@ export async function fetchModelList(baseUrl, apiKey) {
             : [];
         if (res.ok && models.length) return [...new Set(models)];
         const message = data?.message || data?.error?.message || `${res.status} ${res.statusText || ''}`.trim();
-        throw new Error(`Lấy danh sách mô hình OpenCode Go thất bại (${message})`);
+        throw new Error(`Lấy danh sách model OpenCode Go thất bại (${message})`);
     }
     const cleanBase = String(baseUrl || '').trim()
         .replace(/\/+$/, '')

@@ -7,7 +7,7 @@ export function getAgentComposerStatus(state = {}) {
     if (state.switching) return { tone: 'busy', text: 'RUBY Agent: Đang chuyển chế độ, vui lòng đợi' };
     if (state.running) {
         const phase = state.phase || 'Đang xử lý';
-        const waiting = ['Đang yêu cầu mô hình', 'Chờ giới hạn tốc độ'].includes(phase) || phase.startsWith('Chờ');
+        const waiting = ['Đang yêu cầu model', 'Chờ giới hạn tốc độ'].includes(phase) || phase.startsWith('Chờ');
         return { tone: 'busy', text: `RUBY Agent: ${waiting ? 'Đang chờ phản hồi' : phase} · Đang làm việc, nội dung nhập mới sẽ được giữ lại` };
     }
     return { tone: 'idle', text: 'RUBY Agent: Đang rảnh, có thể nhập và gửi tại đây' };

@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import test from 'node:test';
-import { buildDirectorPrompt, parseDirectorSchedule, validateSchedule } from '../src/director.js';
+import { normalizePreset } from '../src/config.js';
+import { buildDirectorPrompt, extractTaskBrief, parseDirectorSchedule, validateSchedule } from '../src/director.js';
 import { countAiReplies } from '../src/reader.js';
 
 const taskList = [{ id: 9, name: 'Scene check', priority: 0, brief: '' }];
@@ -77,6 +78,7 @@ async function harness(t, { count = 10, ignoreLatest = false, cycleLength = 4, r
     let chatId = 'test-chat';
     let activeMetadata = metadata;
     let onLoad;
+    const result = { promptText: 'Analyze the scene' };
     const context = () => ({
         chat, chatMetadata: activeMetadata, chatId, characterId: 0, groupId: null,
         characters, name2: 'Test', mainApi: 'openai', extensionSettings: settings,
@@ -85,7 +87,7 @@ async function harness(t, { count = 10, ignoreLatest = false, cycleLength = 4, r
         substituteParams: (value) => value,
         loadWorldInfo: async () => {
             if (onLoad) { const hook = onLoad; onLoad = null; await hook(); }
-            return { entries: { 1: { uid: 1, key: ['prompt'], content: 'Analyze the scene' } } };
+            return { entries: { 1: { uid: 1, key: ['prompt'], content: result.promptText } } };
         },
         saveWorldInfo: async () => {},
         executeSlashCommandsWithOptions: async (command) => ({ pipe: command.startsWith('/getcharbook') ? 'Character' : 'Chat' }),
@@ -108,11 +110,11 @@ async function harness(t, { count = 10, ignoreLatest = false, cycleLength = 4, r
         await found[1].fn();
     };
     engine.initEngine();
-    return { engine, chat, metadata, settings, config, events, types, requests, replies, addReplies, runTimer, timers,
+    return Object.assign(result, { engine, chat, metadata, settings, config, events, types, requests, replies, addReplies, runTimer, timers,
         advance: async (n) => { addReplies(n); events.emit(types.GENERATION_ENDED); await runTimer(1200); },
         switchChat: (meta = {}) => { chatId = 'other-chat'; activeMetadata = meta; },
         onNextLoad: (hook) => { onLoad = hook; },
-    };
+    });
 }
 
 test('fresh chats initialize director metadata and run on the next reply', async (t) => {
@@ -407,4 +409,30 @@ test('lịch trình tiếng Việt: tên tác vụ chứa khoảng trắng, "第
         assert.equal(parsed.assignments.map((a) => `${a.position}:${a.taskId}`).join(' '), expected, text);
         assert.equal(parsed.retryable, false, text);
     }
+});
+
+test('số lần thử lại của đạo diễn: thiếu hoặc hỏng thì về mặc định, 0 vẫn là 0', () => {
+    const limit = (director) => normalizePreset({ director }).director.retryLimit;
+    for (const director of [undefined, {}, { retryLimit: null }, { retryLimit: '' }, { retryLimit: 'x' }, { retryLimit: NaN }]) {
+        assert.equal(limit(director), 2, JSON.stringify(director));
+    }
+    assert.equal(limit({ retryLimit: 0 }), 0);
+    assert.equal(limit({ retryLimit: '3' }), 3);
+    assert.equal(limit({ retryLimit: 99 }), 10);
+    assert.equal(limit({ retryLimit: -1 }), 0);
+});
+
+test('tự trích mô tả tác vụ: nhận dấu tiếng Việt không phân biệt hoa thường', () => {
+    const filler = 'Quy tắc trình bày. '.repeat(30);
+    for (const marker of ['Mục tiêu tác vụ', 'MỤC TIÊU TÁC VỤ', 'mô tả nhiệm vụ', '任务说明']) {
+        assert.match(extractTaskBrief(`${filler}${marker}: theo dõi Bái Lâm`), /theo dõi Bái Lâm/, marker);
+    }
+});
+
+test('nội dung chứa ký hiệu $ được chèn nguyên vẹn vào lời nhắc', async (t) => {
+    const h = await harness(t);
+    h.promptText = 'Chính văn: {{recentMessages}} HẾT';
+    h.chat.at(-1).mes = "Giá $$5, mã $& và $' cuối";
+    await h.engine.forceRun('task', 9);
+    assert.ok(JSON.stringify(h.requests).includes("Giá $$5, mã $& và $' cuối"), JSON.stringify(h.requests).slice(-600));
 });

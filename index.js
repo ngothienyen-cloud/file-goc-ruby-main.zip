@@ -99,7 +99,7 @@ async function rubyCommandCallback(args, text) {
                     const charBookName = await worldbook.getCharBookName();
                     if (charBookName) {
                         const stats = await worldbook.setVersionEntryGroups(charBookName, suffix);
-                        versionNote = ` | entries: đã chỉnh bị nhóm ${suffix} (song sinh ${stats.laoCount} mục: thay đổi bật/tắt lao=${stats.changedLao} xiao=${stats.changedXiao})`;
+                        versionNote = ` | entries: đã chuyển sang nhóm mục ${suffix} (${stats.laoCount} cặp mục; số mục đổi bật/tắt: lao=${stats.changedLao} xiao=${stats.changedXiao})`;
                     }
                 } catch (e) {
                     warn(`version entry groups toggle failed: ${e?.message || e}`);
@@ -288,7 +288,7 @@ if (sub === 'run') {
             }
             const taskSpec = String(args?.task ?? args?.tasks ?? '').trim();
             if (!taskSpec) {
-                return 'usage: /ruby run task=<id|tên nhiệm vụ|từ khóa>[,...] [json=true] | /ruby run startup=true | /ruby run all=true | /ruby run director=true';
+                return 'usage: /ruby run task=<id|tên tác vụ|từ khóa>[,...] [json=true] | /ruby run startup=true | /ruby run all=true | /ruby run director=true';
             }
             return format(await forceRun('task', taskSpec));
         }

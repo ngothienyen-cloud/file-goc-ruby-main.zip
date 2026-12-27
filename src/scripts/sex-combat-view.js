@@ -36,7 +36,7 @@ export function renderSexCombatContent(snapshot) {
     const waiting = round === 0 && Number(state.lastSettledFloor) < Number(state.startFloor)
         ? '<div class="sc-waiting">Đã nhận diện cảnh NSFWH, chờ báo cáo hành động hợp lệ ở tầng này; hiện tại là 0 / 10 lượt.</div>'
         : '';
-    const ending = state.ended ? `<div class="sc-ending">${esc(endingName(state.ended.type))}${state.ended.names?.length ? `：${state.ended.names.map(esc).join('、')}` : ''}</div>` : '';
+    const ending = state.ended ? `<div class="sc-ending">${esc(endingName(state.ended.type))}${state.ended.names?.length ? `: ${state.ended.names.map(esc).join(', ')}` : ''}</div>` : '';
     const error = snapshot.error ? `<div class="sc-error">${esc(snapshot.error)}</div>` : '';
     const result = Array.isArray(state.results) && state.results.length ? `<div class="sc-round-result">${state.results.map(esc).join('　·　')}</div>` : '';
     const usersLevel = levelName(snapshot, 'user', user.lv);

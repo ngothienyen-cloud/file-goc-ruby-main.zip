@@ -50,7 +50,7 @@ test('Agent indicator is outside the native textarea row and never consumes its 
 
 test('composer indicator is red and says waiting while busy, green and says ready when idle', async () => {
     const h = await fixture();
-    const busy = h.api.getAgentComposerStatus({ mode: 'agent', running: true, phase: 'Đang yêu cầu mô hình' });
+    const busy = h.api.getAgentComposerStatus({ mode: 'agent', running: true, phase: 'Đang yêu cầu model' });
     assert.equal(busy.tone, 'busy'); assert.match(busy.text, /Đang chờ phản hồi/);
     const reading = h.api.getAgentComposerStatus({ mode: 'agent', running: true, phase: 'Đang đọc phạm vi thao tác' });
     assert.equal(reading.tone, 'busy'); assert.match(reading.text, /Đang đọc phạm vi thao tác/);

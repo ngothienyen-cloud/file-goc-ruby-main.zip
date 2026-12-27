@@ -85,7 +85,7 @@ function setStatus(orb, engineState) {
         const pos = engineState.cycleLength > 0 ? `${engineState.position}/${engineState.cycleLength}` : '-';
         orb.title = `RUBY đang chạy · ${engineState.charName} · Phản hồi AI ${engineState.aiCount} · Vị trí chu kỳ ${pos} (nhấn mở bảng)`;
     } else {
-        orb.title = 'RUBY đang chờ (chưa có nhân vật, chưa cấu hình nhiệm vụ hoặc chưa gắn thẻ nhân vật) — nhấn mở bảng';
+        orb.title = 'RUBY đang chờ (chưa có nhân vật, chưa cấu hình tác vụ hoặc chưa gắn thẻ nhân vật) — nhấn mở bảng';
     }
 }
 

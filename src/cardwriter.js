@@ -432,7 +432,7 @@ function buildRegistryContent(stepId, records) {
         lines.push(stepId === 'Overview' ? 'Chưa có bản ghi nào được lưu ở tất cả các bước.' : `Bước hiện tại (${stepId}) chưa có bản ghi nào — lần xuất đầu dùng <ruby新条目>.`);
     } else {
         const scope = allSteps ? 'Bản ghi có thể tham chiếu của tất cả các bước' : `Bản ghi của bước hiện tại (${stepId})`;
-        lines.push(`${scope}：`);
+        lines.push(`${scope}:`);
         for (const r of list) lines.push(`  ${r.stepId}_${r.num} · ${r.label || '(Chưa đặt tên)'}`);
         lines.push('');
         lines.push(allSteps ? 'Cập nhật xuyên bước phải dùng mã đầy đủ, VD: <ruby更新条目 编号="Step1_001">; chỉ viết 001 sẽ cập nhật bước hiện tại.' : 'Cập nhật nội dung đã có → <ruby更新条目 编号="mã số"> (mã số lấy phần sau dấu gạch dưới, VD: 001)');

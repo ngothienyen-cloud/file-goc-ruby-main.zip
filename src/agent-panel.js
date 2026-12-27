@@ -20,7 +20,7 @@ const DEFAULT_SETTINGS = {
 const SETTINGS_FIELDS = [
     { key: 'url', label: 'Địa chỉ API', type: 'url', placeholder: 'https://...' },
     { key: 'key', label: 'Khóa API', type: 'password', autocomplete: 'new-password' },
-    { key: 'model', label: 'Mô hình', type: 'text', placeholder: 'Tên mô hình' },
+    { key: 'model', label: 'Model', type: 'text', placeholder: 'Tên model' },
     { key: 'rpm', label: 'Số yêu cầu mỗi phút', type: 'number', min: 1, step: 1 },
     { key: 'minIntervalMs', label: 'Khoảng cách yêu cầu tối thiểu (ms)', type: 'number', min: 0, step: 100 },
     { key: 'maxRequests', label: 'Số yêu cầu tối đa', type: 'number', min: 1, step: 1 },
@@ -83,7 +83,7 @@ function settingsMarkup(settings) {
     }).join('');
 
     const profileOptions = config.getApiProfiles().map((profile) => `<option value="${h(profile.id)}">${h(profile.name)}${profile.model ? ` · ${h(profile.model)}` : ''}</option>`).join('');
-    const profileSelect = `<div class="agent-field"><span>Chuyển nhanh phương án API</span><span class="agent-profile-control"><select data-agent-profile><option value="">— Chọn phương án đã lưu —</option>${profileOptions}</select></span><span class="agent-profile-save"><input type="text" data-agent-profile-name maxlength="80" placeholder="Tên phương án mới"><button type="button" class="agent-button" data-agent-profile-save>Lưu hiện tại</button></span></div>`;
+    const profileSelect = `<div class="agent-field"><span>Chuyển nhanh bộ API</span><span class="agent-profile-control"><select data-agent-profile><option value="">— Chọn bộ đã lưu —</option>${profileOptions}</select></span><span class="agent-profile-save"><input type="text" data-agent-profile-name maxlength="80" placeholder="Tên phương án mới"><button type="button" class="agent-button" data-agent-profile-save>Lưu hiện tại</button></span></div>`;
 
     return `
         <details class="agent-settings">
@@ -93,8 +93,8 @@ function settingsMarkup(settings) {
                 ${profileSelect}
                 ${fields}
             </div>
-            <p class="agent-settings-note">Ngưỡng tự sắp xếp tính theo số ký tự JSON của tin nhắn yêu cầu, không phải số token, cũng không phải giới hạn cứng đầu vào; có thể tự nâng lên hoặc đặt 0. Khi đặt 0 sẽ không chủ động sắp xếp, chỉ thử sắp xếp khôi phục khi API báo rõ ngữ cảnh quá dài. Nó độc lập với "Tokens đầu ra tối đa" và không thể mở rộng cửa sổ ngữ cảnh thực tế của mô hình.</p>
-            <p class="agent-settings-note">Địa chỉ, khóa và mô hình chỉ dùng khi kết nối "Tùy chỉnh"; các tùy chọn khác kế thừa kết nối đã cấu hình. Khi Google Gemini 4 dùng địa chỉ tương thích OpenAI chính thức, Agent tự động đặt suy luận medium và giữ ít nhất 16k không gian đầu ra, tránh token suy nghĩ chiếm mất lệnh gọi công cụ. Phiên dài sẽ tự động tóm tắt công việc và tiếp tục, văn bản gốc cũ lưu trong siêu dữ liệu trò chuyện hiện tại để Agent tra lại theo trang; yêu cầu sắp xếp cũng tính vào RPM và ngân sách yêu cầu. Xóa ngữ cảnh sẽ xóa luôn các bản lưu lịch sử này, không thay đổi sổ thế giới. Khóa chỉ lưu trong cài đặt tiện ích cục bộ, không ghi vào thẻ nhân vật hay hội thoại Agent. Cài đặt tự động lưu sau khi sửa.</p>
+            <p class="agent-settings-note">Ngưỡng tự sắp xếp tính theo số ký tự JSON của tin nhắn yêu cầu, không phải số token, cũng không phải giới hạn cứng đầu vào; có thể tự nâng lên hoặc đặt 0. Khi đặt 0 sẽ không chủ động sắp xếp, chỉ thử sắp xếp khôi phục khi API báo rõ ngữ cảnh quá dài. Nó độc lập với "Tokens đầu ra tối đa" và không thể mở rộng cửa sổ ngữ cảnh thực tế của model.</p>
+            <p class="agent-settings-note">Địa chỉ, khóa và model chỉ dùng khi kết nối "Tùy chỉnh"; các tùy chọn khác kế thừa kết nối đã cấu hình. Khi Google Gemini 4 dùng địa chỉ tương thích OpenAI chính thức, Agent tự động đặt suy luận medium và giữ ít nhất 16k không gian đầu ra, tránh token suy nghĩ chiếm mất lệnh gọi công cụ. Phiên dài sẽ tự động tóm tắt công việc và tiếp tục, văn bản gốc cũ lưu trong siêu dữ liệu trò chuyện hiện tại để Agent tra lại theo trang; yêu cầu sắp xếp cũng tính vào RPM và ngân sách yêu cầu. Xóa ngữ cảnh sẽ xóa luôn các bản lưu lịch sử này, không thay đổi sổ thế giới. Khóa chỉ lưu trong cài đặt tiện ích cục bộ, không ghi vào thẻ nhân vật hay hội thoại Agent. Cài đặt tự động lưu sau khi sửa.</p>
         </details>`;
 }
 
@@ -261,7 +261,7 @@ function refreshAgentProfileOptions(root) {
     const select = root.querySelector('[data-agent-profile]');
     if (!select) return;
     const previous = select.value;
-    const options = ['<option value="">— Chọn phương án đã lưu —</option>', ...config.getApiProfiles().map((profile) => `<option value="${h(profile.id)}">${h(profile.name)}${profile.model ? ` · ${h(profile.model)}` : ''}</option>`)];
+    const options = ['<option value="">— Chọn bộ đã lưu —</option>', ...config.getApiProfiles().map((profile) => `<option value="${h(profile.id)}">${h(profile.name)}${profile.model ? ` · ${h(profile.model)}` : ''}</option>`)];
     select.innerHTML = options.join('');
     select.value = config.getApiProfiles().some((profile) => profile.id === previous) ? previous : '';
 }
@@ -286,7 +286,7 @@ function saveAgentCurrentProfile(root, controller) {
     const name = String(nameInput?.value || '').trim();
     if (!name) {
         const status = root.querySelector('[data-agent-save-status]');
-        if (status) status.textContent = 'Vui lòng điền tên phương án';
+        if (status) status.textContent = 'Vui lòng điền tên bộ';
         nameInput?.focus();
         return;
     }

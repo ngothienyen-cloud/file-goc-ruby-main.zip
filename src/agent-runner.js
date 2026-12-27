@@ -145,9 +145,9 @@ export function parseAgentTurn(raw) {
             ...(call.extra_content ? { extra_content: call.extra_content } : {}),
         };
     });
-    if (!text.trim() && !calls.length) throw new Error('Mô hình không trả về chính văn hoặc lệnh gọi công cụ, vui lòng kiểm tra mô hình có hỗ trợ công cụ và độ dài đầu ra không');
+    if (!text.trim() && !calls.length) throw new Error('Model không trả về chính văn hoặc lệnh gọi công cụ, vui lòng kiểm tra model có hỗ trợ công cụ và độ dài đầu ra không');
     if (!calls.length && looksLikeSerializedToolMetadata(text)) {
-        throw new Error('Phản hồi mô hình nghi ngờ lớp kết nối đã tuần tự hóa siêu dữ liệu công cụ (ID sổ/mã số) thành chính văn mà không kèm lệnh gọi công cụ khôi phục được; vui lòng đổi kết nối hoặc cổng Agent rồi thử lại');
+        throw new Error('Phản hồi model nghi ngờ lớp kết nối đã tuần tự hóa siêu dữ liệu công cụ (ID sổ/mã số) thành chính văn mà không kèm lệnh gọi công cụ khôi phục được; vui lòng đổi kết nối hoặc cổng Agent rồi thử lại');
     }
     const reasoning = typeof choice?.message?.reasoning_content === 'string' ? choice.message.reasoning_content
         : choice?.message?.reasoning;
@@ -199,7 +199,7 @@ export async function runAgentLoop({ messages, tools, request, settings, signal,
             ], [], 'compaction');
             assertActive();
             const result = parseAgentTurn(raw);
-            if (result.calls.length) throw new Error('Mô hình nén trả về lệnh gọi công cụ thay vì bản tóm tắt');
+            if (result.calls.length) throw new Error('Model nén trả về lệnh gọi công cụ thay vì bản tóm tắt');
             if (result.usage) onEvent({ kind: 'usage', usage: result.usage });
             return result.text;
         },

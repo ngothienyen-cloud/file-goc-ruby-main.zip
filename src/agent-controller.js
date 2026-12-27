@@ -210,12 +210,12 @@ export function createAgentController({ getContext = ctx, makeTools = createAgen
                 }),
                 onEvent: (event) => {
                     guard();
-                    if (event.kind === 'waiting') { runtime.waitUntil = event.until; runtime.phase = event.until ? 'Chờ giới hạn tốc độ' : 'Đang yêu cầu mô hình'; }
-                    if (event.kind === 'request') { runtime.phase = 'Đang yêu cầu mô hình'; runtime.requestCount = event.requestCount; }
+                    if (event.kind === 'waiting') { runtime.waitUntil = event.until; runtime.phase = event.until ? 'Chờ giới hạn tốc độ' : 'Đang yêu cầu model'; }
+                    if (event.kind === 'request') { runtime.phase = 'Đang yêu cầu model'; runtime.requestCount = event.requestCount; }
                     if (event.kind === 'request' && event.purpose === 'compaction') runtime.phase = 'Đang sắp xếp ngữ cảnh';
                     if (event.kind === 'tool_start') { runtime.phase = 'Thực thi ' + event.name; runtime.toolCount = event.toolCount; addLog('tool', event.name); }
                     if (event.kind === 'tool_result') addLog('result', event.name, event.result);
-                    if (event.kind === 'tool_error') addLog('error', event.name + '：' + event.text);
+                    if (event.kind === 'tool_error') addLog('error', event.name + ': ' + event.text);
                     if (event.kind === 'retry') addLog('retry', event.text);
                     if (event.kind === 'usage') {
                         const u = event.usage;

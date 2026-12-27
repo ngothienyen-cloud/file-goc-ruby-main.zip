@@ -96,6 +96,15 @@ test('分析档案 HTML 渲染：键值对、列表和正文都不会丢', () =>
     assert.match(html, /旧照片/);
 });
 
+test('khóa tiếng Việt dài vẫn thành tiêu đề khối và cặp khóa - giá trị', () => {
+    const html = archive.renderViewerHtml({ outputKey: 'NộiTâm' }, 'Thái độ đối với người chơi ở hiện tại: dè dặt\n- Điều cô ấy muốn nói nhưng chưa dám: lời xin lỗi');
+    assert.match(html, /rv-block-title">Thái độ đối với người chơi ở hiện tại</);
+    assert.match(html, /rv-k">Điều cô ấy muốn nói nhưng chưa dám</);
+    const times = archive.renderViewerHtml({ outputKey: 'NộiTâm' }, '### Diễn biến\nCô ấy về nhà lúc 10:30 đêm\n- Hẹn gặp lúc 21:15 ở quán');
+    assert.match(times, /Cô ấy về nhà lúc 10:30 đêm/);
+    assert.match(times, /Hẹn gặp lúc 21:15 ở quán/);
+});
+
 test('封面索引：按聊天键记录条目概览，更新同名存档不新增', () => {
     store.clear();
     const c = {

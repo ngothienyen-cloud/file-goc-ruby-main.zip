@@ -235,7 +235,7 @@ test('UI registration uses current-config save contract and awaits Promise', asy
     assert.equal(completed, true);
     assert.equal(ui.saved.marker, 'custom');
     assert.equal(ui.saved.customKey, 'preserved');
-    assert.match(ui.root.innerHTML, /Đã lưu cấu hình kịch bản/);
+    assert.match(ui.root.innerHTML, /Đã lưu cấu hình script/);
 });
 
 test('UI character CRUD preserves unsaved fields and displays levels immediately', async () => {

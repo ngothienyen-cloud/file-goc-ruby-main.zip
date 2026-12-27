@@ -38,7 +38,7 @@ export async function buildAgentPayload(settings, messages, definitions, { getCo
         if (c?.mainApi !== 'openai') throw new Error('Agent cần kết nối Chat Completion hỗ trợ gọi công cụ; vui lòng dùng Chat Completion của SillyTavern hoặc cấu hình API chuyên dụng cho Agent');
         const main = await loadMain();
         const model = main.getChatCompletionModel?.(main.oai_settings);
-        if (!model) throw new Error('Kết nối Chat Completion hiện tại của SillyTavern chưa chọn mô hình');
+        if (!model) throw new Error('Kết nối Chat Completion hiện tại của SillyTavern chưa chọn model');
         modelName = model;
         const result = await main.createGenerationParameters(main.oai_settings, model, 'quiet', structuredClone(messages));
         payload = { ...result.generate_data };
@@ -54,7 +54,7 @@ export async function buildAgentPayload(settings, messages, definitions, { getCo
         const url = ruby ? ruby.url : settings.url;
         const key = ruby ? ruby.key : settings.key;
         const model = ruby ? ruby.model : settings.model;
-        if (!url?.trim() || !model?.trim()) throw new Error('Vui lòng điền địa chỉ API Agent và tên mô hình, hoặc chọn kết nối đã cấu hình');
+        if (!url?.trim() || !model?.trim()) throw new Error('Vui lòng điền địa chỉ API Agent và tên model, hoặc chọn kết nối đã cấu hình');
         modelName = model;
         const parsed = new URL(url);
         if (!['https:', 'http:'].includes(parsed.protocol) || parsed.username || parsed.password) throw new Error('Địa chỉ API phải là địa chỉ HTTP(S) không nhúng thông tin xác thực');
@@ -103,7 +103,7 @@ export async function requestAgent({ settings, messages, definitions, signal, ge
     const data = await response.json().catch(() => null);
     if (!response.ok || data?.error) {
         const detail = typeof data?.error === 'string' ? data.error : data?.error?.message || data?.message || 'Yêu cầu thất bại';
-        const error = new Error(`Yêu cầu SillyTavern trả về HTTP ${response.status} (nguồn: ${payload.chat_completion_source}, mô hình: ${payload.model}; thượng nguồn có nhận được hay không cần xem nhật ký SillyTavern): ${String(detail)}`);
+        const error = new Error(`Yêu cầu SillyTavern trả về HTTP ${response.status} (nguồn: ${payload.chat_completion_source}, model: ${payload.model}; thượng nguồn có nhận được hay không cần xem nhật ký SillyTavern): ${String(detail)}`);
         const retryAfter = response.headers.get('Retry-After');
         if (retryAfter) error.retryAfterMs = /^\d+(?:\.\d+)?$/.test(retryAfter) ? Number(retryAfter) * 1000 : Math.max(0, Date.parse(retryAfter) - Date.now());
         throw error;

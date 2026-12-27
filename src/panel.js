@@ -3437,12 +3437,12 @@ function renderDirectorView() {
                     <span style="font-size:12px;color:var(--ra-text-2);">lần AI trả lời</span>
                 </div>
                 <div class="form-row">
-                    <span class="form-label">Đọc tập trung cho đạo diễn <span class="director-help" data-help="Mặc định tick: khi lập lịch chỉ đọc 100 ký tự đầu và 100 ký tự cuối mỗi tầng chính văn (danh sách tác vụ / mục tham khảo / tóm tắt giữ nguyên). Nạp toàn văn dễ làm loãng kỷ luật định dạng đầu ra, là nguyên nhân chính khiến đạo diễn 'xuất không bọc yaml / không phân tích ra vị trí tác vụ'; chất lượng lập lịch chủ yếu dựa vào danh sách tác vụ và tham khảo, không cần toàn văn.">?</span></span>
+                    <span class="form-label">Đọc tập trung cho đạo diễn <span class="director-help" data-help="Mặc định tick: khi lập lịch chỉ đọc 300 ký tự đầu và 300 ký tự cuối mỗi tầng chính văn (danh sách tác vụ / mục tham khảo / tóm tắt giữ nguyên). Nạp toàn văn dễ làm loãng kỷ luật định dạng đầu ra, là nguyên nhân chính khiến đạo diễn 'xuất không bọc yaml / không phân tích ra vị trí tác vụ'; chất lượng lập lịch chủ yếu dựa vào danh sách tác vụ và tham khảo, không cần toàn văn.">?</span></span>
                     <input type="checkbox" id="ra_director_focus_read" class="director-focus-read" ${dir.focusRead !== false ? 'checked' : ''}>
                     <span style="font-size:12px;color:var(--ra-text-2);">Đầu</span>
-                    <input type="number" class="director-skim-head w120" min="0" max="2000" value="${Number.isFinite(Number(dir.skimHead)) ? Number(dir.skimHead) : 100}">
+                    <input type="number" class="director-skim-head w120" min="0" max="2000" value="${Number.isFinite(Number(dir.skimHead)) ? Number(dir.skimHead) : config.DEFAULT_DIRECTOR.skimHead}">
                     <span style="font-size:12px;color:var(--ra-text-2);">ký tự + Cuối</span>
-                    <input type="number" class="director-skim-tail w120" min="0" max="2000" value="${Number.isFinite(Number(dir.skimTail)) ? Number(dir.skimTail) : 100}">
+                    <input type="number" class="director-skim-tail w120" min="0" max="2000" value="${Number.isFinite(Number(dir.skimTail)) ? Number(dir.skimTail) : config.DEFAULT_DIRECTOR.skimTail}">
                     <span style="font-size:12px;color:var(--ra-text-2);">ký tự</span>
                 </div>
                 <div class="form-row">
@@ -3502,8 +3502,8 @@ function collectDirectorFromUI() {
         minSpacing: num('.director-spacing', base.minSpacing, 0),
         retryLimit: num('.director-retry', base.retryLimit, 0),
         focusRead: !!container.querySelector('.director-focus-read')?.checked,
-        skimHead: num('.director-skim-head', 100, 0),
-        skimTail: num('.director-skim-tail', 100, 0),
+        skimHead: num('.director-skim-head', config.DEFAULT_DIRECTOR.skimHead, 0),
+        skimTail: num('.director-skim-tail', config.DEFAULT_DIRECTOR.skimTail, 0),
         planKey: container.querySelector('.director-plankey')?.value.trim() || '',
         useReferences: [...container.querySelectorAll('.director-ref-cb:checked')].map((el) => el.dataset.var),
     };

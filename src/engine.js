@@ -861,13 +861,13 @@ async function runDirectorTask(d, ctxObj) {
         ? `Độc lập (model=${effApiCfg.model || 'Chưa đặt'}｜url=${dirApi.url ? 'Đã ghi đè' : 'Theo chung'}｜key=${dirApi.key ? 'Đã ghi đè' : 'Theo chung'})`
         : 'Chưa bật — theo API cơ bản RUBY'}`);
 
-    // Đọc tập trung cho đạo diễn (focusRead, mặc định bật): mỗi tầng chỉ đọc skimHead/skimTail chữ đầu cuối —
+    // Đọc tập trung cho đạo diễn (focusRead, mặc định bật): mỗi tầng chỉ đọc skimHead/skimTail ký tự đầu cuối —
     // lập lịch không cần toàn văn (danh sách tác vụ / kho tham khảo / tóm tắt đã đủ tham khảo), văn bản dài làm loãng kỷ luật định dạng là nguyên nhân chính khiến
     // "đầu ra không bọc yaml / không phân tích ra vị trí tác vụ"
     const skim = (dirCfg.focusRead !== false)
         ? {
-            head: Number.isFinite(Number(dirCfg.skimHead)) ? Number(dirCfg.skimHead) : 100,
-            tail: Number.isFinite(Number(dirCfg.skimTail)) ? Number(dirCfg.skimTail) : 100,
+            head: Number.isFinite(Number(dirCfg.skimHead)) ? Number(dirCfg.skimHead) : config.DEFAULT_DIRECTOR.skimHead,
+            tail: Number.isFinite(Number(dirCfg.skimTail)) ? Number(dirCfg.skimTail) : config.DEFAULT_DIRECTOR.skimTail,
         }
         : null;
 

@@ -436,3 +436,16 @@ test('nội dung chứa ký hiệu $ được chèn nguyên vẹn vào lời nh�
     await h.engine.forceRun('task', 9);
     assert.ok(JSON.stringify(h.requests).includes("Giá $$5, mã $& và $' cuối"), JSON.stringify(h.requests).slice(-600));
 });
+
+test('đọc tập trung: mặc định giữ 300 ký tự đầu và cuối, giá trị đã lưu trong thẻ được tôn trọng', async (t) => {
+    const mes = `${'a'.repeat(299)}ĐẦU${'g'.repeat(500)}CUỐI${'z'.repeat(296)}`;
+    for (const [saved, head, tail] of [[{}, 300, 300], [{ skimHead: 100, skimTail: 100 }, 100, 100]]) {
+        const h = await harness(t);
+        Object.assign(h.config.presets[0].director, saved);
+        h.chat.at(-1).mes = mes;
+        await h.engine.forceRun('director');
+        const sent = h.requests[0].map((m) => m.content).join('\n');
+        assert.ok(sent.includes(`${mes.slice(0, head)}…${mes.slice(-tail)}`), `${head}/${tail}`);
+        assert.ok(!sent.includes(mes.slice(0, head + 1)));
+    }
+});

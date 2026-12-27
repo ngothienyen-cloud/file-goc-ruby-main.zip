@@ -37,11 +37,11 @@ export const DEFAULT_DIRECTOR = {
     retryLimit: 2,          // Số lần tự thử lại khi định dạng đầu ra của đạo diễn bị lỗi/không đầy đủ
     planKey: 'ruby导演计划', // Mục sổ thế giới trò chuyện ghi kế hoạch điều phối (giữ tắt, chỉ động cơ đọc)
     useReferences: [],      // Kho mục tham khảo mà đạo diễn có thể tích chọn
-    // Đọc tập trung của đạo diễn (mặc định bật): xếp lịch chỉ đọc 100 chữ đầu cuối mỗi tầng — đạo diễn đã có danh sách nhiệm vụ/kho tham khảo/tóm tắt đủ dùng,
+    // Đọc tập trung của đạo diễn (mặc định bật): xếp lịch chỉ đọc 300 ký tự đầu và cuối mỗi tầng (bản gốc 100 chữ Hán; tiếng Việt cần nhiều ký tự hơn) — đạo diễn đã có danh sách nhiệm vụ/kho tham khảo/tóm tắt đủ dùng,
     // nạp toàn văn ngược lại làm loãng kỷ luật định dạng (nguyên nhân chính khiến đầu ra không bọc yaml/không phân tích được nhiệm vụ theo vị trí)
     focusRead: true,
-    skimHead: 100,
-    skimTail: 100,
+    skimHead: 300,
+    skimTail: 300,
 };
 
 const makeDefaultDirectorApi = () => ({

@@ -1,9 +1,12 @@
 // Bộ kiểm duyệt ngoài (làm sạch sáo ngữ cơ học, không gọi AI):
 // Kho ràng buộc tích hợp (builtin-refs.js) ràng buộc cách viết của AI ở "lớp lời nhắc"; mô-đun này làm chốt chặn ở "lớp cơ học" —
 // trực tiếp nhận diện các từ sáo ngữ điều kiện cứng của Kho ràng buộc trong phản hồi nhận được từ đường ống phân tích (trước khi ghi vào sổ thế giới trò chuyện),
-// khớp là thay bằng chuỗi rỗng. Bảng từ đối ứng 1-1 với bảng tra nhanh từ sáo ngữ của Kho ràng buộc, đồng thời bao gồm
+// khớp là thay bằng chuỗi rỗng. Bảng từ tiếng Trung dưới đây đối ứng 1-1 với bảng tra nhanh từ sáo ngữ của Kho ràng buộc, đồng thời bao gồm
 // lệnh cấm hình ảnh tính sổ / tính toán / quả cân / tiền bạc mới thêm trong <ANTI_ACCOUNT_MONEY> của Kho ràng buộc.
+// Sáo ngữ tiếng Việt có luật riêng trong sanitizer-vi.js (tiếng Việt xóa trơn dễ gãy câu, đảo nghĩa).
 // Chính văn tầng trò chuyện không đi qua mô-đun này — đầu vào phân tích đọc nguyên gốc, không sửa cơ học văn bản truyện.
+
+import { sanitizeVietnamese } from './sanitizer-vi.js';
 
 const WORD_GROUPS = [
     { name: 'Từ kiểm duyệt', words: ['共犯'] },
@@ -84,7 +87,7 @@ function tidyAfterSanitize(text) {
 }
 
 /**
- * Làm sạch cơ học một văn bản phản hồi nhận được: khớp bảng từ / mẫu đều thay bằng rỗng, chuyển ý phủ định chỉ giữ vế sau.
+ * Làm sạch cơ học một văn bản phản hồi nhận được: khớp bảng từ / mẫu đều thay bằng rỗng, chuyển ý phủ định chỉ giữ vế sau; sau đó áp luật tiếng Việt.
  * Lũy đẳng (từ đã xóa sẽ không quay lại), trả về { text, removed: [{ name, count }] }, không khớp thì trả về text nguyên gốc.
  */
 export function sanitizeReply(text) {
@@ -124,7 +127,14 @@ export function sanitizeReply(text) {
     }
 
     if (removed.length) out = tidyAfterSanitize(out);
-    return { text: out, removed };
+
+    const vi = sanitizeVietnamese(out);
+    for (const { name, count } of vi.removed) {
+        const same = removed.find((r) => r.name === name);
+        if (same) same.count += count;
+        else removed.push({ name, count });
+    }
+    return { text: vi.text, removed };
 }
 
 /** Tóm tắt: 'Từ mơ hồ×2, Tính sổ · Quả cân · Hình ảnh tiền bạc×1'; không khớp trả về chuỗi rỗng */
